@@ -41,6 +41,7 @@ nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 .layer { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 6vw; padding-inline: var(--gutter); }
 .layer .text { padding-block: clamp(80px, 10vw, 150px); align-self: center; }
 .lead { font-size: 1.28em; line-height: 1.4; max-width: 27em; }
+blockquote { margin-top: 1em; max-width: 17em; font: 700 clamp(24px, 2.2vw, 32px)/1.25 "Hepta Slab", Rockwell, serif; text-wrap: balance; }
 .links { display: flex; flex-wrap: wrap; gap: 8px 28px; font-weight: 700; }
 .soil { background: #38202f; color: #ffe9d6; }
 .clay { background: #e96f50; color: #2a0f18; }
