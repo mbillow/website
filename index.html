@@ -1,48 +1,212 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-sky="dusk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Marc Billow</title>
-    <link rel="stylesheet" href="style.css">
-    <link
-        rel="icon"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👨🏼‍💻</text></svg>"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,100..1000&display=swap"
-        rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marc Billow</title>
+<meta name="description" content="Marc Billow is a Principal Engineer at Indeed, a conference speaker, and the maintainer of LocalThings for Home Assistant.">
+<meta property="og:title" content="Marc Billow">
+<meta property="og:description" content="Infrastructure engineer, speaker, open source maintainer. Often found cooking, fixing something, or up on a rock.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/hepta-slab.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+  // The sky matches the current time in Austin. Preview with ?sky=day, dusk or night.
+  (() => {
+    const asked = new URLSearchParams(location.search).get('sky');
+    const hour = +new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Chicago' }).format();
+    const now = hour >= 8 && hour < 17 ? 'day' : hour >= 20 || hour < 6 ? 'night' : 'dusk';
+    document.documentElement.dataset.sky = ['day', 'dusk', 'night'].includes(asked) ? asked : now;
+  })();
+</script>
 </head>
+<body id="top">
 
-<body>
-    <div class="background">
-        <div class="content">
-            <h1>Marc Billow</h1>
-            <p class="tagline">
-                👨🏼‍💻 Software Engineer, 🧗🏼 Adventurer, and 🏗️ Builder of Platforms
-            </p>
-            <div class="social-icons">
-                <a href="https://www.linkedin.com/in/mbillow" target="_blank">
-                    <img alt="linkedin" class="social-icon" height="32" width="32"
-                        src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iaXNvLTg4NTktMSI/Pg0KPCEtLSBVcGxvYWRlZCB0bzogU1ZHIFJlcG8sIHd3dy5zdmdyZXBvLmNvbSwgR2VuZXJhdG9yOiBTVkcgUmVwbyBNaXhlciBUb29scyAtLT4NCjxzdmcgZmlsbD0iIzAwMDAwMCIgaGVpZ2h0PSI4MDBweCIgd2lkdGg9IjgwMHB4IiB2ZXJzaW9uPSIxLjEiIGlkPSJMYXllcl8xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiANCgkgdmlld0JveD0iMCAwIDMxMCAzMTAiIHhtbDpzcGFjZT0icHJlc2VydmUiPg0KPGcgaWQ9IlhNTElEXzgwMV8iPg0KCTxwYXRoIGlkPSJYTUxJRF84MDJfIiBkPSJNNzIuMTYsOTkuNzNIOS45MjdjLTIuNzYyLDAtNSwyLjIzOS01LDV2MTk5LjkyOGMwLDIuNzYyLDIuMjM4LDUsNSw1SDcyLjE2YzIuNzYyLDAsNS0yLjIzOCw1LTVWMTA0LjczDQoJCUM3Ny4xNiwxMDEuOTY5LDc0LjkyMiw5OS43Myw3Mi4xNiw5OS43M3oiLz4NCgk8cGF0aCBpZD0iWE1MSURfODAzXyIgZD0iTTQxLjA2NiwwLjM0MUMxOC40MjIsMC4zNDEsMCwxOC43NDMsMCw0MS4zNjJDMCw2My45OTEsMTguNDIyLDgyLjQsNDEuMDY2LDgyLjQNCgkJYzIyLjYyNiwwLDQxLjAzMy0xOC40MSw0MS4wMzMtNDEuMDM4QzgyLjEsMTguNzQzLDYzLjY5MiwwLjM0MSw0MS4wNjYsMC4zNDF6Ii8+DQoJPHBhdGggaWQ9IlhNTElEXzgwNF8iIGQ9Ik0yMzAuNDU0LDk0Ljc2MWMtMjQuOTk1LDAtNDMuNDcyLDEwLjc0NS01NC42NzksMjIuOTU0VjEwNC43M2MwLTIuNzYxLTIuMjM4LTUtNS01aC01OS41OTkNCgkJYy0yLjc2MiwwLTUsMi4yMzktNSw1djE5OS45MjhjMCwyLjc2MiwyLjIzOCw1LDUsNWg2Mi4wOTdjMi43NjIsMCw1LTIuMjM4LDUtNXYtOTguOTE4YzAtMzMuMzMzLDkuMDU0LTQ2LjMxOSwzMi4yOS00Ni4zMTkNCgkJYzI1LjMwNiwwLDI3LjMxNywyMC44MTgsMjcuMzE3LDQ4LjAzNHY5Ny4yMDRjMCwyLjc2MiwyLjIzOCw1LDUsNUgzMDVjMi43NjIsMCw1LTIuMjM4LDUtNVYxOTQuOTk1DQoJCUMzMTAsMTQ1LjQzLDMwMC41NDksOTQuNzYxLDIzMC40NTQsOTQuNzYxeiIvPg0KPC9nPg0KPC9zdmc+" />
-                </a>
-                <a href="https://twitter.com/mbillow" target="_blank">
-                    <img alt="twitter" class="social-icon" height="40" width="40"
-                        src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIj8+PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciICB2aWV3Qm94PSIwIDAgMzAgMzAiIHdpZHRoPSIzMHB4IiBoZWlnaHQ9IjMwcHgiPiAgICA8cGF0aCBkPSJNMjgsNi45MzdjLTAuOTU3LDAuNDI1LTEuOTg1LDAuNzExLTMuMDY0LDAuODRjMS4xMDItMC42NiwxLjk0Ny0xLjcwNSwyLjM0NS0yLjk1MWMtMS4wMywwLjYxMS0yLjE3MiwxLjA1NS0zLjM4OCwxLjI5NSBjLTAuOTczLTEuMDM3LTIuMzU5LTEuNjg1LTMuODkzLTEuNjg1Yy0yLjk0NiwwLTUuMzM0LDIuMzg5LTUuMzM0LDUuMzM0YzAsMC40MTgsMC4wNDgsMC44MjYsMC4xMzgsMS4yMTUgYy00LjQzMy0wLjIyMi04LjM2My0yLjM0Ni0xMC45OTUtNS41NzRDMy4zNTEsNi4xOTksMy4wODgsNy4xMTUsMy4wODgsOC4wOTRjMCwxLjg1LDAuOTQxLDMuNDgzLDIuMzcyLDQuNDM5IGMtMC44NzQtMC4wMjgtMS42OTctMC4yNjgtMi40MTYtMC42NjdjMCwwLjAyMywwLDAuMDQ0LDAsMC4wNjdjMCwyLjU4NSwxLjgzOCw0Ljc0MSw0LjI3OSw1LjIzIGMtMC40NDcsMC4xMjItMC45MTksMC4xODctMS40MDYsMC4xODdjLTAuMzQzLDAtMC42NzgtMC4wMzQtMS4wMDMtMC4wOTVjMC42NzksMi4xMTksMi42NDksMy42NjIsNC45ODMsMy43MDUgYy0xLjgyNSwxLjQzMS00LjEyNSwyLjI4NC02LjYyNSwyLjI4NGMtMC40MywwLTAuODU1LTAuMDI1LTEuMjczLTAuMDc1YzIuMzYxLDEuNTEzLDUuMTY0LDIuMzk2LDguMTc3LDIuMzk2IGM5LjgxMiwwLDE1LjE3Ni04LjEyOCwxNS4xNzYtMTUuMTc3YzAtMC4yMzEtMC4wMDUtMC40NjEtMC4wMTUtMC42OUMyNi4zOCw4Ljk0NSwyNy4yODUsOC4wMDYsMjgsNi45Mzd6Ii8+PC9zdmc+" />
-                </a>
-                <a href="https://github.com/mbillow" target="_blank">
-                    <img alt="github" class="social-icon" height="40" width="40"
-                        src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIj8+PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciICB2aWV3Qm94PSIwIDAgMzAgMzAiIHdpZHRoPSIzMHB4IiBoZWlnaHQ9IjMwcHgiPiAgICA8cGF0aCBkPSJNMTUsM0M4LjM3MywzLDMsOC4zNzMsMywxNWMwLDUuNjIzLDMuODcyLDEwLjMyOCw5LjA5MiwxMS42M0MxMi4wMzYsMjYuNDY4LDEyLDI2LjI4LDEyLDI2LjA0N3YtMi4wNTEgYy0wLjQ4NywwLTEuMzAzLDAtMS41MDgsMGMtMC44MjEsMC0xLjU1MS0wLjM1My0xLjkwNS0xLjAwOWMtMC4zOTMtMC43MjktMC40NjEtMS44NDQtMS40MzUtMi41MjYgYy0wLjI4OS0wLjIyNy0wLjA2OS0wLjQ4NiwwLjI2NC0wLjQ1MWMwLjYxNSwwLjE3NCwxLjEyNSwwLjU5NiwxLjYwNSwxLjIyMmMwLjQ3OCwwLjYyNywwLjcwMywwLjc2OSwxLjU5NiwwLjc2OSBjMC40MzMsMCwxLjA4MS0wLjAyNSwxLjY5MS0wLjEyMWMwLjMyOC0wLjgzMywwLjg5NS0xLjYsMS41ODgtMS45NjJjLTMuOTk2LTAuNDExLTUuOTAzLTIuMzk5LTUuOTAzLTUuMDk4IGMwLTEuMTYyLDAuNDk1LTIuMjg2LDEuMzM2LTMuMjMzQzkuMDUzLDEwLjY0Nyw4LjcwNiw4LjczLDkuNDM1LDhjMS43OTgsMCwyLjg4NSwxLjE2NiwzLjE0NiwxLjQ4MUMxMy40NzcsOS4xNzQsMTQuNDYxLDksMTUuNDk1LDkgYzEuMDM2LDAsMi4wMjQsMC4xNzQsMi45MjIsMC40ODNDMTguNjc1LDkuMTcsMTkuNzYzLDgsMjEuNTY1LDhjMC43MzIsMC43MzEsMC4zODEsMi42NTYsMC4xMDIsMy41OTQgYzAuODM2LDAuOTQ1LDEuMzI4LDIuMDY2LDEuMzI4LDMuMjI2YzAsMi42OTctMS45MDQsNC42ODQtNS44OTQsNS4wOTdDMTguMTk5LDIwLjQ5LDE5LDIyLjEsMTksMjMuMzEzdjIuNzM0IGMwLDAuMTA0LTAuMDIzLDAuMTc5LTAuMDM1LDAuMjY4QzIzLjY0MSwyNC42NzYsMjcsMjAuMjM2LDI3LDE1QzI3LDguMzczLDIxLjYyNywzLDE1LDN6Ii8+PC9zdmc+" />
-                </a>
-                <a href="https://bsky.app/profile/billow.me" target="_blank">
-                    <img alt="bluesky" class="social-icon" height="30" width="30"
-                        src="data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBpZD0iQmx1ZXNreS0tU3RyZWFtbGluZS1TaW1wbGUtSWNvbnMiIGhlaWdodD0iMjQiIHdpZHRoPSIyNCI+PGRlc2M+Qmx1ZXNreSBTdHJlYW1saW5lIEljb246IGh0dHBzOi8vc3RyZWFtbGluZWhxLmNvbTwvZGVzYz48dGl0bGU+Qmx1ZXNreTwvdGl0bGU+PHBhdGggZD0iTTEyIDEwLjhjLTEuMDg3IC0yLjExNCAtNC4wNDYgLTYuMDUzIC02Ljc5OCAtNy45OTVDMi41NjYgMC45NDQgMS41NjEgMS4yNjYgMC45MDIgMS41NjUgMC4xMzkgMS45MDggMCAzLjA4IDAgMy43NjhjMCAwLjY5IDAuMzc4IDUuNjUgMC42MjQgNi40NzkgMC44MTUgMi43MzYgMy43MTMgMy42NiA2LjM4MyAzLjM2NCAwLjEzNiAtMC4wMiAwLjI3NSAtMC4wMzkgMC40MTUgLTAuMDU2IC0wLjEzOCAwLjAyMiAtMC4yNzYgMC4wNCAtMC40MTUgMC4wNTYgLTMuOTEyIDAuNTggLTcuMzg3IDIuMDA1IC0yLjgzIDcuMDc4IDUuMDEzIDUuMTkgNi44NyAtMS4xMTMgNy44MjMgLTQuMzA4IDAuOTUzIDMuMTk1IDIuMDUgOS4yNzEgNy43MzMgNC4zMDggNC4yNjcgLTQuMzA4IDEuMTcyIC02LjQ5OCAtMi43NCAtNy4wNzhhOC43NDEgOC43NDEgMCAwIDEgLTAuNDE1IC0wLjA1NmMwLjE0IDAuMDE3IDAuMjc5IDAuMDM2IDAuNDE1IDAuMDU2IDIuNjcgMC4yOTcgNS41NjggLTAuNjI4IDYuMzgzIC0zLjM2NCAwLjI0NiAtMC44MjggMC42MjQgLTUuNzkgMC42MjQgLTYuNDc4IDAgLTAuNjkgLTAuMTM5IC0xLjg2MSAtMC45MDIgLTIuMjA2IC0wLjY1OSAtMC4yOTggLTEuNjY0IC0wLjYyIC00LjMgMS4yNEMxNi4wNDYgNC43NDggMTMuMDg3IDguNjg3IDEyIDEwLjhaIiBmaWxsPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEiPjwvcGF0aD48L3N2Zz4=" />
-                </a>
-            </div>
-        </div>
-    </div>
+<header class="sky">
+  <svg class="hills" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path class="far" d="M0 210C120 150 210 140 330 178S560 90 720 120s230 90 370 50 220-70 350-20v270H0z"/>
+    <path class="mid" d="M0 300c140-70 260-60 400-20s260-60 420-40 260 60 380 20 170-40 240-20v180H0z"/>
+    <path class="near" d="M0 372c220-40 420-30 700-14s520-20 740-6v68H0z"/>
+  </svg>
+  <svg class="above" viewBox="0 0 400 260" aria-hidden="true">
+    <circle class="orb" cx="250" cy="120" r="74"/>
+    <g class="bats"><path transform="translate(70 150) scale(0.62)" d="M0 6c-8-12-22-14-34-8 8 2 12 8 12 14 6-4 12-2 14 4l8-4 8 4c2-6 8-8 14-4 0-6 4-12 12-14-12-6-26-4-34 8l-2-6h-4z"/><path transform="translate(128 92) scale(0.8)" d="M0 6c-8-12-22-14-34-8 8 2 12 8 12 14 6-4 12-2 14 4l8-4 8 4c2-6 8-8 14-4 0-6 4-12 12-14-12-6-26-4-34 8l-2-6h-4z"/><path transform="translate(196 60) scale(0.5)" d="M0 6c-8-12-22-14-34-8 8 2 12 8 12 14 6-4 12-2 14 4l8-4 8 4c2-6 8-8 14-4 0-6 4-12 12-14-12-6-26-4-34 8l-2-6h-4z"/><path transform="translate(20 96) scale(0.4)" d="M0 6c-8-12-22-14-34-8 8 2 12 8 12 14 6-4 12-2 14 4l8-4 8 4c2-6 8-8 14-4 0-6 4-12 12-14-12-6-26-4-34 8l-2-6h-4z"/><path transform="translate(238 136) scale(0.95)" d="M0 6c-8-12-22-14-34-8 8 2 12 8 12 14 6-4 12-2 14 4l8-4 8 4c2-6 8-8 14-4 0-6 4-12 12-14-12-6-26-4-34 8l-2-6h-4z"/><path transform="translate(332 74) scale(0.55)" d="M0 6c-8-12-22-14-34-8 8 2 12 8 12 14 6-4 12-2 14 4l8-4 8 4c2-6 8-8 14-4 0-6 4-12 12-14-12-6-26-4-34 8l-2-6h-4z"/></g>
+    <g class="stars"><circle cx="30" cy="40" r="2.4"/><circle cx="110" cy="96" r="1.6"/><circle cx="92" cy="14" r="1.8"/><circle cx="160" cy="180" r="2"/><circle cx="352" cy="36" r="2.2"/><circle cx="384" cy="150" r="1.6"/><circle cx="16" cy="170" r="1.8"/><circle cx="340" cy="222" r="1.6"/></g>
+  </svg>
+  <nav aria-label="Main">
+    <a href="#work">Work</a><a href="#talks">Talks</a><a href="#open-source">Open source</a><a href="#hello">Say hello</a>
+  </nav>
+  <div class="intro">
+    <h1>Howdy, I’m Marc.</h1>
+    <p>By day I keep the systems behind Indeed.com fast, reliable and resilient to failure. The rest of the time I’m cooking, automating the house, building something in it, or a long way up a rock.</p>
+  </div>
+
+  <svg class="house" viewBox="0 0 860 640" role="group" aria-label="Cutaway drawing of a house. Each room’s light can be switched on and off.">
+    <!-- live oak -->
+    <g class="tree"><path class="trunk" d="M52 640c6-60 2-96-16-140l14-6 14 44 18-52 13 5-20 70c-2 30 0 52 6 79z"/>
+      <path class="leaf" d="M-6 470c-22-42 6-84 44-78 8-40 62-50 80-14 36 0 48 46 22 68 6 34-30 52-54 36-24 22-66 18-92-12z"/>
+      <path class="leaf2" d="M20 440c14-26 44-26 54-6 18-16 44-6 42 16-30 22-68 20-96-10z"/></g>
+    <!-- shell -->
+    <path class="roof" d="M88 232 360 66l272 166-10 16-262-158L98 248z"/>
+    <path class="wall" d="M120 232 360 86l240 146v408H120z"/>
+    <path class="roof" d="M470 86h38v82l-38-24z"/>
+    <path class="wall" d="M600 452h226v14H600zM808 466h12v174h-12z"/><path class="roof" d="M596 440h238v14H596z"/>
+
+    <g class="room" role="button" tabindex="0" aria-pressed="true" aria-label="Attic light">
+      <path fill="#7b5a86" d="M176 220 360 108l184 112z"/>
+      <path fill="#5b3f68" d="M176 220h368l-22-13H198z"/>
+      <path fill="#2b1d3a" d="M330 150h60v62h-60z"/><path stroke="#f7b74a" stroke-width="4" d="M338 162h28M338 176h40M338 190h22"/>
+      <path stroke="#f0644a" stroke-width="4" d="M374 162h8M368 190h14"/>
+      <path fill="#d99a62" d="M250 182h52v30h-52z"/><path fill="#b87a48" d="M250 182h52v8h-52z"/>
+      <path fill="#d99a62" d="M418 172h42v40h-42z"/><path fill="#b87a48" d="M434 172h10v40h-10z"/>
+      <path class="dark" d="M176 220 360 108l184 112z"/>
+    </g>
+
+    <g class="room" role="button" tabindex="0" aria-pressed="true" aria-label="Office light">
+      <path fill="#f7b74a" d="M132 232h222v176H132z"/><path fill="#c97b34" d="M132 396h222v12H132z"/>
+      <path fill="#fff3e2" d="M150 252h64v64h-64z"/><path fill="#8bc9d8" d="M156 258h52v52h-52z"/><path fill="#3f8577" d="M156 296l18-16 14 10 20-14v34h-52z"/>
+      <path stroke="#7a4226" stroke-width="6" d="M238 286h100"/>
+      <path fill="#d5493a" d="M246 258h10v25h-10z"/><path fill="#2c5d73" d="M258 252h12v31h-12z"/><path fill="#fff3e2" d="M272 262h9v21h-9z"/><path fill="#7b5a86" d="M284 256h13v27h-13z"/>
+      <path fill="#3f8577" d="M312 283c-10-12-6-22 2-30 0 8 2 10 4 14 4-6 8-8 12-8-1 12-6 20-12 24z"/>
+      <path fill="#2b1d3a" d="M236 306h76v48h-76z"/><path stroke="#6bd0bd" stroke-width="4" fill="none" d="m244 342 14-12 12 6 14-18 20 6"/>
+      <path fill="#2b1d3a" d="M268 354h12v10h-12z"/>
+      <path fill="#7a4226" d="M206 363h140v8H206zM214 371h7v25h-7zM330 371h7v25h-7z"/>
+      <path fill="#2c5d73" d="M166 326c14-6 24 0 24 12v26h12v8h-36z"/><path stroke="#2b1d3a" stroke-width="5" d="M184 372v20M168 394h32"/>
+      <path class="dark" d="M132 232h222v176H132z"/>
+    </g>
+
+    <g class="room" role="button" tabindex="0" aria-pressed="true" aria-label="Gear room light">
+      <path fill="#5fb3a3" d="M366 232h222v176H366z"/><path fill="#39796f" d="M366 396h222v12H366z"/>
+      <path fill="#7a4226" d="M382 254h190v8H382z"/>
+      <g fill="none" stroke="#f0644a" stroke-width="6"><ellipse cx="412" cy="304" rx="17" ry="34"/><ellipse cx="418" cy="302" rx="17" ry="36"/></g><path fill="#fff3e2" d="M400 284h30v10h-30z"/>
+      <path fill="#2c4a86" d="M456 284c0-22 52-22 52 0l6 62c0 10-64 10-64 0z"/><path fill="#1f3568" d="M462 316h40v26h-40z"/><path stroke="#f7b74a" stroke-width="6" fill="none" d="M464 288c-8 16-10 34-8 48"/><path stroke="#1f3568" stroke-width="5" fill="none" d="M474 270c0-14 16-14 16 0"/>
+      <path fill="#fff3e2" d="M526 292c0-32 48-32 48 0v6h-52z"/><path stroke="#d5493a" stroke-width="5" d="M534 280h32"/><path stroke="#2b1d3a" stroke-width="3" fill="none" d="M530 298l14 22 22-22"/>
+      <path fill="#8a4c2a" d="M394 366h20l2 14 22 6v10h-44zM446 366h20l2 14 22 6v10h-44z"/><path stroke="#fff3e2" stroke-width="3" d="M412 372h8M414 379h9M464 372h8M466 379h9"/>
+      <path fill="#f7b74a" d="M520 360h54v36h-54z"/><path fill="#c97b34" d="M520 360h54v9h-54z"/>
+      <path class="dark" d="M366 232h222v176H366z"/>
+    </g>
+
+    <g class="room" role="button" tabindex="0" aria-pressed="true" aria-label="Kitchen light">
+      <path fill="#ee8272" d="M132 420h252v208H132z"/><path fill="#fff3e2" d="M132 616h252v12H132z"/><path fill="#2b1d3a" d="M144 616h12v12h-12zM168 616h12v12h-12zM192 616h12v12h-12zM216 616h12v12h-12zM240 616h12v12h-12zM264 616h12v12h-12zM288 616h12v12h-12zM312 616h12v12h-12zM336 616h12v12h-12zM360 616h12v12h-12z"/>
+      <path fill="#e7ecea" d="M142 474h60v142h-60z"/><path fill="#b9c6c5" d="M142 526h60v4h-60zM190 474h12v142h-12z"/><path stroke="#5c7478" stroke-width="4" d="M150 494v22M150 540v32"/>
+      <path fill="#2c5d73" d="M210 548h170v68H210z"/><path fill="#fff3e2" d="M206 540h178v9H206z"/>
+      <path fill="#dfe6e4" d="M252 549h70v67h-70z"/><path fill="#2b1d3a" d="M261 571h52v32h-52z"/><path fill="#f7b74a" d="M267 588h40v9h-40z"/><path stroke="#2b1d3a" stroke-width="4" d="M262 560h6M276 560h6M290 560h6M304 560h6"/>
+      <path fill="#dfe6e4" d="M276 420h24v36h-24zM262 456h52l12 20h-76z"/>
+      <path fill="#d5493a" d="M264 514h46v26h-46z"/><path fill="#a83329" d="M260 510h54v7h-54zM283 503h8v7h-8z"/>
+      <path class="steam" d="M278 498c-8-8 6-12 0-20M296 498c-8-8 6-12 0-20"/>
+      <path stroke="#7a4226" stroke-width="5" d="M330 450h50"/><g fill="#2b1d3a"><circle cx="342" cy="484" r="11"/><circle cx="368" cy="478" r="9"/><path d="M340 450h4v26h-4zM366 450h4v22h-4z"/></g>
+      <path fill="#d99a62" d="M334 530h38v10h-38z"/><path fill="#3f8577" d="M340 530c2-12 12-12 14 0zM354 530c2-9 10-9 12 0z"/>
+      <path fill="#2b1d3a" d="M226 420h3v38h-3z"/><path fill="#f7b74a" d="M212 472c0-20 31-20 31 0z"/>
+      <path class="dark" d="M132 420h252v208H132z"/>
+    </g>
+
+    <g class="room" role="button" tabindex="0" aria-pressed="true" aria-label="Workshop light">
+      <path fill="#86b4dc" d="M396 420h192v208H396z"/><path fill="#4a6f96" d="M396 616h192v12H396z"/>
+      <path fill="#d99a62" d="M410 436h164v82H410z"/>
+      <path fill="#7a4226" d="M424 450h7v46h-7z"/><path fill="#2b1d3a" d="M414 446h27v12h-27z"/>
+      <path fill="#dfe6e4" d="m458 452 56 14v10l-56-2z"/><path fill="#d5493a" d="M442 448h20v28h-20z"/>
+      <path stroke="#2c5d73" stroke-width="8" fill="none" d="M534 452v44M526 446c0 12 16 12 16 0"/>
+      <path stroke="#f0644a" stroke-width="7" d="M560 446v26"/><path stroke="#dfe6e4" stroke-width="4" d="M560 472v26"/>
+      <path fill="#f4f7f6" d="M406 532h82v84h-82z"/><path fill="#c3d0d0" d="M406 532h82v14h-82z"/><circle cx="447" cy="581" r="27" fill="#aebfc0"/><circle cx="447" cy="581" r="20" fill="#24495a"/><path fill="#6bd0bd" d="M428 584c8-8 12 6 20 0s12-4 18-2c0 26-36 26-38 2z"/><circle cx="478" cy="539" r="4" fill="#d5493a"/>
+      <path fill="#7a4226" d="M500 558h84v9h-84zM506 567h8v49h-8zM570 567h8v49h-8z"/><path fill="#d5493a" d="M524 536h40v22h-40z"/><path stroke="#a83329" stroke-width="4" fill="none" d="M534 536v-8h20v8"/>
+      <path class="dark" d="M396 420h192v208H396z"/>
+    </g>
+    <path class="wall" d="M120 628h492v12H120z"/>
+
+    <!-- charger and car -->
+    <path fill="#f4f7f6" d="M604 512h20v36h-20z"/><path fill="#f0644a" d="M609 518h10v8h-10z"/><path stroke="#2b1d3a" stroke-width="4" fill="none" d="M614 548c0 56 32 52 40 26"/>
+    <path fill="#c93f36" d="M632 604c-4-26 4-38 30-42 16-28 34-38 66-38s46 14 62 38c14 4 16 22 12 42z"/><path fill="#f9d9a8" d="M680 562c10-18 20-25 40-26v26zM728 536c20 1 32 10 42 26h-42z"/><path fill="#9f2d2a" d="M632 592h171l-1 14H633z"/>
+    <g fill="#2b1d3a"><circle cx="672" cy="614" r="24"/><circle cx="766" cy="614" r="24"/></g><g fill="#dfe6e4"><circle cx="672" cy="614" r="10"/><circle cx="766" cy="614" r="10"/></g>
+    <!-- agave -->
+    <path class="leaf2" d="M838 640c-20-10-26-26-28-40 14 8 20 18 26 30-6-22-4-40 4-54 8 18 8 34 4 54 6-14 14-22 26-26-2 16-12 30-24 36z"/>
+  </svg>
+</header>
+
+<main>
+<section class="layer soil" id="work">
+  <div class="text">
+    <h2>If I do my job well, you never think about it.</h2>
+    <p>I’m a Principal Engineer at Indeed. My teams own and operate the compute infrastructure under nearly everything the site does.</p>
+    <p>I like building simple, self-service systems that make the hard parts of deploying and running software invisible to the engineers using them. Most days that involves AWS, Kubernetes, Vault and Envoy.</p>
+    <p>I studied networking and systems administration at RIT, class of 2018.</p>
+  </div>
+  <div class="art"><i class="pipe power"></i><i class="pipe data half"></i><i class="pipe water"></i>
+    <svg viewBox="0 0 480 360" aria-hidden="true">
+      <path fill="#1d0f1c" d="M136 60h208v270H136z"/><path fill="#6b4258" d="M148 72h184v246H148z"/>
+      <g fill="#2b1628"><path d="M158 82h164v30H158zM158 120h164v30H158zM158 158h164v52H158zM158 218h164v30H158zM158 256h164v52H158z"/></g>
+      <path stroke="#f0644a" stroke-width="7" d="M170 97h54M170 135h86M170 233h36"/><path stroke="#f7b74a" stroke-width="7" d="M296 97h14M282 135h28M250 233h60"/>
+      <g fill="#6b4258"><circle cx="186" cy="184" r="17"/><circle cx="240" cy="184" r="17"/><circle cx="294" cy="184" r="17"/></g><g fill="#2b1628"><circle cx="186" cy="184" r="6"/><circle cx="240" cy="184" r="6"/><circle cx="294" cy="184" r="6"/></g>
+      <path stroke="#58b7d3" stroke-width="7" d="M172 270v24M186 270v24M200 270v24M214 270v24M228 270v24M242 270v24"/><path stroke="#f0644a" stroke-width="7" d="M270 282h40"/>
+      <path stroke="#f7b74a" stroke-width="14" fill="none" d="M90 234h46"/><path fill="#c97b34" d="M76 220h28v28H76z"/>
+    </svg></div>
+</section>
+
+<section class="layer clay" id="talks">
+  <div class="text">
+    <h2>All the 9s</h2>
+    <p class="lead">Keeping Vault resilient and reliable at Indeed.com. HashiConf 2023, San Francisco.</p>
+    <p>When Vault goes down, new workloads can’t start. This is what we learned from more than eight years of running it, now across six cloud regions, and why the goal isn’t always all the nines.</p>
+    <p class="links"><a href="https://www.youtube.com/watch?v=-lotQe6Gylg">Watch the talk</a><a href="https://www.hashicorp.com/en/resources/all-the-9s-keeping-vault-resilient-and-reliable-at-indeed-com">Read the transcript</a></p>
+    <p>Planning an event? <a href="https://www.linkedin.com/in/mbillow">Ask me to speak</a>.</p>
+  </div>
+  <div class="art"><i class="pipe power half"></i><i class="pipe water"></i>
+    <svg viewBox="0 0 480 360" aria-hidden="true">
+      <path fill="#3a1520" d="M28 96h152v234H28z"/><path fill="#5c2430" d="M40 108h128v210H40z"/>
+      <circle cx="104" cy="154" r="30" fill="#2a0f18"/><circle cx="104" cy="154" r="12" fill="#f7b74a"/><circle cx="104" cy="250" r="54" fill="#2a0f18"/><circle cx="104" cy="250" r="36" fill="#5c2430"/><circle cx="104" cy="250" r="15" fill="#f7b74a"/>
+      <path stroke="#3a1520" stroke-width="12" d="M282 322V168"/><path fill="#3a1520" d="M226 330c0-18 112-18 112 0z"/>
+      <g transform="rotate(-28 282 150)"><path fill="#3a1520" d="M268 118h28l-6 92h-16z"/><circle cx="282" cy="92" r="35" fill="#ffe9d6"/><path stroke="#c9a896" stroke-width="4" fill="none" d="M250 82h64M248 98h68M266 62v60M282 57v68M298 62v60"/><path fill="#f7b74a" d="M252 114h60v11h-60z"/></g>
+      <path stroke="#3a1520" stroke-width="7" fill="none" d="M294 206c44 40-6 96-62 78s-34 38-52 26"/>
+    </svg></div>
+</section>
+
+<section class="layer stone" id="open-source">
+  <div class="text">
+    <h2>Appliances that answer to their owners</h2>
+    <p class="lead"><a href="https://github.com/mbillow/localthings">LocalThings</a> controls Samsung washers, fridges, ovens and air conditioners from Home Assistant, over your own network, with no cloud account.</p>
+    <p>I maintain it alongside its contributors, and we test it against more than 90 captures from real appliances. Over 2,100 people have starred it, and <a href="https://www.xda-developers.com/swapped-samsung-smartthings-for-home-assistant-integration-appliances/">XDA wrote about switching to it</a>.</p>
+    <p>I also maintain <a href="https://github.com/mbillow/ha-chargepoint">ChargePoint for Home Assistant</a>, for starting, stopping and tracking a car’s charge, and <a href="https://github.com/mbillow/python-chargepoint">the Python library</a> behind it.</p>
+  </div>
+  <div class="art"><i class="pipe water"></i>
+    <svg viewBox="0 0 480 360" aria-hidden="true">
+      <path stroke="#2f93b3" stroke-width="14" d="M330 110h60"/><path fill="#1f6f8b" d="M376 96h28v28h-28z"/>
+      <path fill="#fbfdfc" d="M60 40h270v290H60z"/><path fill="#c5d2d2" d="M306 40h24v290h-24z"/><path fill="#dfe8e7" d="M60 40h246v54H60z"/>
+      <path fill="#b4c4c5" d="M76 54h82v26H76z"/><circle cx="196" cy="67" r="17" fill="#fbfdfc"/><path stroke="#d5493a" stroke-width="5" stroke-linecap="round" d="m196 67 10-9"/><path fill="#1d2b38" d="M230 54h62v26h-62z"/><path stroke="#f0644a" stroke-width="5" d="M240 67h12M258 67h24"/>
+      <circle cx="183" cy="208" r="94" fill="#a9bcbe"/><circle cx="183" cy="208" r="74" fill="#1d3a4a"/>
+      <path fill="#58b7d3" d="M110 214c24-20 44 16 72 0s50-14 74-4c-4 90-138 96-146 4z"/><path fill="#f0644a" d="M136 236c18-20 40-4 52 6s36-4 40 10-28 24-52 20-52-16-40-36z"/><path fill="#f7b74a" d="M172 188c14-14 40-8 42 6s-20 18-32 14-18-12-10-20z"/>
+      <path fill="#1d2b38" d="M76 330h30v12H76zM284 330h30v12h-30z"/>
+      <g fill="none" stroke="#a8b3a9" stroke-width="7" stroke-linecap="round" transform="translate(76 44) scale(.9)"><path d="M438 262c-34-30-74 6-54 38s62 22 60-8-40-32-42-8 24 18 22 6"/></g>
+    </svg></div>
+</section>
+
+<section class="rock" id="outside">
+  <picture><source media="(max-width:700px)" srcset="assets/rock-small.webp"><img src="assets/rock.webp" width="2000" height="1344" loading="lazy" alt="Marc in sunglasses with climbing gear over one shoulder, standing on a sandstone boulder in late sun"></picture>
+  <div class="text"><h2>Not every layer has a server in it.</h2><p><a href="https://instagram.com/mbillow">More of this on Instagram</a></p></div>
+</section>
+
+<footer class="layer water" id="hello">
+  <div class="text">
+    <h2>Say hello</h2>
+    <p>You’ve reached the aquifer. The best way to get me back up is <a href="https://www.linkedin.com/in/mbillow">LinkedIn</a> or <a href="https://bsky.app/profile/billow.me">Bluesky</a>. Code lives on <a href="https://github.com/mbillow">GitHub</a>.</p>
+    <p><a href="#top">Back to the surface</a></p>
+  </div>
+  <div class="art"><i class="pipe water half"></i>
+    <svg viewBox="0 0 480 360" aria-hidden="true"><path fill="#d8f0f2" d="M370 170h40v104h-40z"/><path stroke="#0c4a5e" stroke-width="6" d="M370 190h40M370 208h40M370 226h40M370 244h40M370 262h40"/>
+      <g fill="#8fd3de"><path d="M120 236c34-34 84-30 112 0 12-10 22-18 38-20-8 14-8 26 0 42-16-2-28-10-38-20-28 30-78 32-112-2z"/><path d="M222 306c20-20 50-18 66 0 8-6 14-10 22-12-4 8-4 16 0 24-8 0-16-6-22-12-16 18-46 20-66 0z"/></g><circle cx="146" cy="232" r="5" fill="#0c4a5e"/><circle cx="238" cy="304" r="4" fill="#0c4a5e"/>
+      <g fill="none" stroke="#d8f0f2" stroke-width="5"><circle cx="350" cy="140" r="9"/><circle cx="334" cy="108" r="6"/><circle cx="430" cy="118" r="11"/></g>
+    </svg></div>
+</footer>
+</main>
+<script>
+  // At night only the kitchen and office start lit.
+  if (document.documentElement.dataset.sky === 'night')
+    for (const room of document.querySelectorAll('.room:not([aria-label^=Kitchen], [aria-label^=Office])')) room.setAttribute('aria-pressed', false);
+
+  for (const room of document.querySelectorAll('.room')) {
+    const flip = () => room.setAttribute('aria-pressed', room.getAttribute('aria-pressed') !== 'true');
+    room.addEventListener('click', flip);
+    room.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  }
+</script>
 </body>
-
 </html>
