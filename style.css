@@ -50,7 +50,8 @@ header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-wid
 .climb .over { margin-left: 42vw; width: min(50vw, 760px); padding-right: 2vw; }
 #fun { min-height: 175svh; padding-top: 17svh; } #fun p { max-width: 27em; }
 .climb.soon #fun { color: #fff; }
-#hello { min-height: 100svh; padding-block: 24svh 16svh; }
+#hello { min-height: 100svh; padding-block: 24svh 16svh; position: relative; }
+#hello small { position: absolute; bottom: 1.5rem; font-size: 13px; color: #715b2c; }
 
 #living { min-height: 100svh; padding-block: 14svh 16svh; }
 #living.over { width: min(33vw, 660px); }
@@ -77,8 +78,6 @@ article h3 { font-size: clamp(32px, 3.3vw, 60px); font-weight: 700; line-height:
 .gripe { font: 600 clamp(20px, 1.6vw, 28px)/1.35 "Hepta Slab", Rockwell, serif; margin-top: .7em; }
 article a { color: #ffd591; font-weight: 650; }
 
-small { font-size: 14px; opacity: .72; }
-.credit { display: block; margin: 0 var(--gutter); }
 
 @media (max-width: 860px), (max-aspect-ratio: 1) {
   body { font-size: 18px; }
