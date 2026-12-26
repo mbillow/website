@@ -15,3 +15,5 @@ Without WebGL2 the page shows still pictures instead. With reduced motion on, no
 The canyon is painted from Marc's own photos of Red Rock Canyon, outside Las Vegas. The climb is painted from a photo by Jason Traylor.
 
 The project rooms are generic 3D scenes, not anyone’s house. They use two models from the [Khronos glTF sample assets](https://github.com/KhronosGroup/glTF-Sample-Assets), both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): Car Concept and Diffuse Transmission Plant, © 2024 Darmstadt Graphics Group GmbH, by Eric Chadwick (plant based on a public-domain model by Rico Cilliers). Both were re-lit and rendered as part of the scenes.
+
+The script in the opening line is [Yellowtail](https://github.com/google/fonts/tree/main/apache/yellowtail) by Astigmatic, Apache License 2.0.

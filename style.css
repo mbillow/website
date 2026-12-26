@@ -1,5 +1,6 @@
 @font-face { font-family: "Hepta Slab"; src: url(assets/hepta-slab.woff2) format("woff2"); font-weight: 1 900; font-display: swap; }
 @font-face { font-family: "Atkinson Next"; src: url(assets/atkinson-next.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Yellowtail"; src: url(assets/yellowtail.woff2) format("woff2"); font-display: swap; }
 
 :root { --ink: #1d2b3f; --night: #14233f; --gutter: max(5vw, 20px); }
 * { box-sizing: border-box; margin: 0; }
@@ -42,6 +43,8 @@ nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 header .over { padding-top: 13svh; text-shadow: 0 1px 14px rgb(30 12 6 / .45); }
 header h1 { font-size: clamp(44px, 4.5vw, 92px); white-space: nowrap; }
 header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-width: 21em; font-weight: 500; }
+/* the aside in the opening line, in a sign painter's script */
+.wink { font: 1.38em/.8 "Yellowtail", cursive; color: #ffd591; white-space: nowrap; word-spacing: .16em; margin-right: .06em; }
 .climb { color: var(--ink); }
 .climb.soon .view { background: var(--night); }
 .climb .over { margin-left: 42vw; width: min(50vw, 760px); padding-right: 2vw; }
@@ -50,17 +53,17 @@ header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-wid
 #hello { min-height: 100svh; padding-block: 24svh 16svh; }
 
 #living { min-height: 100svh; padding-block: 14svh 16svh; }
-#living.over { width: min(35.5vw, 700px); }
-#living p { max-width: 33em; }
-#living blockquote { margin-top: 1em; color: #ffd591; }
+#living.over { width: min(33vw, 660px); }
+#living p { max-width: 33em; } #living h2 { white-space: nowrap; }
 
 #talk { position: relative; min-height: max(100svh, 720px); background: var(--night); color: #fff; padding: 15svh var(--gutter) 24svh 50vw; }
 #talk .view { position: absolute; inset: 0; height: auto; background: url(assets/speaker.webp) 0 100% / auto 94% no-repeat; }
 #talk .over { position: relative; }
-#talk h2 { margin-bottom: .6em; } #talk p { max-width: 32em; } #talk blockquote + p { margin-top: 1.4em; }
+#talk h2, #fun h2 { font-size: clamp(31px, 3.2vw, 58px); } #talk h2 { margin-bottom: .7em; } #talk p { max-width: 32em; } #talk blockquote { color: #ffd591; } #talk p + blockquote { margin-top: 1.1em; }
 
 #projects { background: var(--night); color: #fff; padding: 18svh 0 4svh; }
-#projects > h2 { max-width: 15em; margin: 0 var(--gutter) 2svh; }
+#projects > h2 { max-width: 15em; margin: 0 var(--gutter); }
+.lead { max-width: 37em; margin: 1.4em var(--gutter) 5svh; font-size: 1.12em; }
 /* each room bleeds off the right edge and fades into the page on its other sides */
 article { display: grid; grid-template-columns: 37vw minmax(0, 1fr); align-items: center; min-height: 92svh; }
 article > div:last-child { grid-area: 1 / 1; padding-left: var(--gutter); }
@@ -86,7 +89,7 @@ small { font-size: 14px; opacity: .72; }
   #hello { padding-top: 62svh; }
   article { grid-template-columns: minmax(0, 1fr); gap: 6px; min-height: 0; padding-bottom: 9svh; } article .view { grid-area: 1 / 1; height: min(84vw, 62svh); } article > div:last-child { grid-area: 2 / 1; padding-inline: var(--gutter); }
   article:not(.soon) .view { mask: linear-gradient(transparent, #000 14%, #000 91%, transparent); }
-  #talk { padding: 60svh var(--gutter) 10svh; } #talk .view { background-size: auto 56svh; background-position: 50% 0; } #projects { padding-top: 12svh; }
+  #talk { padding: 70svh var(--gutter) 10svh; } #talk .view { background-size: auto 56svh; background-position: 50% 0; } #projects { padding-top: 12svh; }
   /* the words get solid ground of their own: the climb starts underneath */
   .climb { background: var(--night); } #fun, .climb.soon #fun { color: #fff; min-height: 0; padding-block: 4svh 12svh; } #hello { margin-top: 115svh; }
   .climb .view { grid-row: 2; }

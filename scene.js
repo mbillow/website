@@ -160,8 +160,8 @@ const ease = (a, b, x) => { const v = Math.min(1, Math.max(0, (x - a) / (b - a))
 // The project rooms: a rendered still, one thing in it that moves, and edges that melt into the page.
 const room = (focus, samplers, motion) => common + `
 uniform sampler2D room, ${samplers};
-// one frame of a sheet of 8 by 6
-vec3 cel(sampler2D s, vec2 p, float n){ n = floor(mod(n, 48.)); return texture(s, (vec2(mod(n, 8.), floor(n / 8.)) + clamp(p, .006, .994)) / vec2(8., 6.)).rgb; }
+// one frame of a sheet, so many across and down
+vec3 cel(sampler2D s, vec2 p, float n, vec2 grid){ n = floor(mod(n, grid.x * grid.y)); return texture(s, (vec2(mod(n, grid.x), floor(n / grid.x)) + clamp(p, .008, .992)) / grid).rgb; }
 vec3 live(vec2 f, vec3 c){ ${motion} }
 void main(){
   vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y), p = px / res; float tall = day;
@@ -170,8 +170,8 @@ void main(){
   o = vec4(mix(vec3(.078,.137,.247), col, side * ends) + (hash(px + fract(t)) - .5) * .012, 1.);
 }`;
 const laundry = room('.5', 'drum', `
-  vec2 q = (f - vec2(0.5128, 0.6410)) / vec2(0.17521, 0.23362) + .5; float n = t * 16., in_ = smoothstep(.478, .462, length(q - .5));
-  return mix(c, mix(cel(drum, q, n), cel(drum, q, n + 1.), fract(n)), in_);`);
+  vec2 q = (f - vec2(0.5128, 0.6410)) / vec2(0.17521, 0.23362) + .5; float in_ = smoothstep(.478, .462, length(q - .5));
+  return mix(c, cel(drum, q, t * 16., vec2(8., 6.)), in_);`);
 const garage = room('.42', 'wire', `
   // beads of light run down the cable to the car; the map holds how far along the cable each point is
   vec2 w = texture(wire, f).rg, g = textureLod(wire, f, 3.).rg, h = textureLod(wire, f, 5.).rg; vec3 green = vec3(.22, 1., .55);
@@ -182,7 +182,7 @@ const garage = room('.42', 'wire', `
 const kitchen = room('.72', 'feed', `
   // a dose drops, sits a while, then quietly goes (somebody ate it)
   vec2 q = (f - vec2(0.6321, 0.7547)) / vec2(0.20755, 0.27673) + .5; float s = mod(t - 37.5, 10.), n = min(s * 24., 46.), in_ = smoothstep(0., .04, q.x) * smoothstep(1., .96, q.x) * smoothstep(0., .04, q.y) * smoothstep(1., .96, q.y);
-  vec3 bowl = mix(cel(feed, q, n), cel(feed, q, 0.), smoothstep(6.5, 9., s)); vec2 l = (f - vec2(0.6321, 0.6548)) * vec2(4., 3.);
+  vec3 bowl = mix(cel(feed, q, n, vec2(8., 6.)), cel(feed, q, 0., vec2(8., 6.)), smoothstep(6.5, 9., s)); vec2 l = (f - vec2(0.6321, 0.6548)) * vec2(4., 3.);
   return mix(c, bowl, in_) + vec3(.6,.85,1.) * exp(-dot(l, l) * 900.) * .5 * step(s, 2.2) * (.5 + .5 * sin(s * 14.));`);
 
 const pointer = { x: 0, y: 0 };
