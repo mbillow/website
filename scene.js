@@ -82,7 +82,7 @@ void main(){
 }`;
 
 const canyon = common + `
-uniform float rise;
+uniform float rise, lift;
 uniform sampler2D ridge, ridgeMap, domes, domesMap, left, leftMap, right, rightMap, far, clouds;
 vec3 four(vec3 a, vec3 b, vec3 c, vec3 d){ return day < .34 ? mix(a, b, smoothstep(0., .34, day)) : day < .62 ? mix(b, c, smoothstep(.34, .62, day)) : mix(c, d, smoothstep(.62, 1., day)); }
 float four(float a, float b, float c, float d){ return four(vec3(a), vec3(b), vec3(c), vec3(d)).x; }
@@ -104,7 +104,7 @@ vec3 rock(vec3 c, vec3 m, float sunny, float moonlit, float ao){
 vec3 show(vec3 c){ c = c / (1. + c * .30) * 1.16; return pow(max(c, 0.), vec3(1. / 2.2)); }
 float bird(vec2 p, float w, float beat){ float x = abs(p.x) / w; return (1. - smoothstep(.0, .1, abs(p.y / w - x * beat + x * x * .35) - .05 * (1. - x))) * step(x, 1.); }
 void main(){
-  vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y); float ar = res.x / res.y, tall = 1. - smoothstep(.75, 1.05, ar), eye = 1. - intro; P = px / res.y;
+  vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y); float ar = res.x / res.y, tall = 1. - smoothstep(.75, 1.05, ar), eye = 1. - intro; P = px / res.y; P.y += lift * tall;   // on a phone the painting slides up, so the words don't cover Marc first
   dusk = smoothstep(.34, .60, day); night = smoothstep(.62, .92, day); rising = smoothstep(.66, 1., day);
   low = smoothstep(.02, .42, day); power = 1. - smoothstep(.50, .62, day); key = mix(vec3(2.05,1.90,1.72), vec3(3.0,1.42,.66), low);
   amb = four(vec3(.74,.70,.74), vec3(.74,.60,.64), vec3(.62,.44,.60), vec3(.120,.170,.315)); sunDir = normalize(mix(vec3(-.30,-.55,.78), vec3(-.80,-.10,.60), low));
@@ -200,7 +200,7 @@ async function start(host, frag, files, progress) {
   for (const [kind, code] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) { const s = gl.createShader(kind); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(program, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); }
   gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('scene did not link'); gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(program, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(program, 'a'), 2, gl.FLOAT, false, 0, 0);
-  const u = n => gl.getUniformLocation(program, n), at = { res: u('res'), look: u('look'), t: u('t'), day: u('day'), intro: u('intro'), rise: u('rise') };
+  const u = n => gl.getUniformLocation(program, n), at = { res: u('res'), look: u('look'), t: u('t'), day: u('day'), intro: u('intro'), rise: u('rise'), lift: u('lift') };
   const images = await Promise.all(Object.values(files).map(f => load(`assets/${f}.webp`)));
   Object.keys(files).forEach((name, i) => {
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -217,7 +217,7 @@ async function start(host, frag, files, progress) {
     const w = Math.round(cw * scale), h = Math.round(ch * scale); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     const p = progress(host); day = day === null || calm ? p.day : day + (p.day - day) * Math.min(1, dt * .006); const k = Math.min(1, dt * .0035); look.x += (pointer.x - look.x) * k; look.y += (pointer.y - look.y) * k;
     const drift = now * .00025; gl.uniform2f(at.res, w, h); gl.uniform2f(at.look, calm ? 0 : look.x + .22 * Math.sin(drift), calm ? 0 : look.y * .8 + .18 * Math.sin(drift * 1.3));
-    gl.uniform1f(at.t, calm ? 40 : (now / 1000 + 36) % 3600); gl.uniform1f(at.day, day); gl.uniform1f(at.rise, p.rise || 0); gl.uniform1f(at.intro, calm ? 1 : 1 - (1 - Math.min(1, (now - born) / 3200)) ** 3);
+    gl.uniform1f(at.t, calm ? 40 : (now / 1000 + 36) % 3600); gl.uniform1f(at.day, day); gl.uniform1f(at.rise, p.rise || 0); gl.uniform1f(at.lift, p.lift || 0); gl.uniform1f(at.intro, calm ? 1 : 1 - (1 - Math.min(1, (now - born) / 3200)) ** 3);
     gl.drawArrays(gl.TRIANGLES, 0, 3); host.classList.add('live'); if (!calm) wake();
   };
   const wake = () => { if (!id) id = requestAnimationFrame(draw); };
@@ -227,7 +227,7 @@ async function start(host, frag, files, progress) {
 }
 
 const pinned = host => -host.getBoundingClientRect().top / innerHeight;
-scene(document.querySelector('.canyon'), canyon, { ridge: 'ridge', ridgeMap: 'ridge-map', domes: 'domes', domesMap: 'domes-map', left: 'wall-left', leftMap: 'wall-left-map', right: 'wall-right', rightMap: 'wall-right-map', far: 'far', clouds: 'clouds' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - Math.min(1, Math.max(0, (v - .04) / 1.32)), rise: ease(1.07, .20, host.getBoundingClientRect().bottom / innerHeight) }; });
+scene(document.querySelector('.canyon'), canyon, { ridge: 'ridge', ridgeMap: 'ridge-map', domes: 'domes', domesMap: 'domes-map', left: 'wall-left', leftMap: 'wall-left-map', right: 'wall-right', rightMap: 'wall-right-map', far: 'far', clouds: 'clouds' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - Math.min(1, Math.max(0, (v - .04) / 1.32)), lift: .36 * Math.min(1, Math.max(0, v - 1)) ** 1.5, rise: ease(1.07, .20, host.getBoundingClientRect().bottom / innerHeight) }; });
 scene(document.querySelector('#talk'), stage, { man: 'speaker', clouds: 'clouds' }, host => ({ day: ease(-.55, .05, pinned(host)) }));
 const stacked = host => ({ day: +(host.querySelector('.view').offsetWidth > innerWidth * .8) });
 scene(document.querySelector('#localthings'), laundry, { room: 'laundry', drum: 'laundry-drum' }, stacked);
