@@ -1,4 +1,4 @@
-// Two painted scenes, each one full-screen shader: the climb (gold, dusk, night) and the canyon (first light).
+// Three painted scenes, each one full-screen shader: the climb (gold, dusk, night), the stage (house lights to spotlights) and the canyon (first light).
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const vert = `#version 300 es
 in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
@@ -64,6 +64,31 @@ void main(){
   o = vec4(col + (hash(px + fract(t)) - .5) * .018, 1.);
 }`;
 
+const stage = common + `
+uniform sampler2D man, clouds;
+float beam(vec2 p, vec2 from, float lean, float wide){ vec2 d = p - from; float along = d.y, x = d.x - along * lean, w = .012 + along * wide; return exp(-x * x / (w * w)) * smoothstep(0., .05, along) * exp(-along * .75); }
+void main(){
+  vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y); float tall = step(res.x, res.y), ar = res.x / res.y; vec2 p = px / res.y; float up = smoothstep(.1, .9, day);
+  vec3 base = vec3(.078,.137,.247), col = base * mix(1., .62, smoothstep(.0, .35, p.y) * up);
+  // haze and lights hanging behind
+  float haze = textureLod(clouds, vec2(p.x * .30 + t * .006, .28 + p.y * .30) + look * .004, 3.5).b * .6 + textureLod(clouds, vec2(p.x * .55 - t * .009, .24 + p.y * .42), 3.).b * .4; haze = smoothstep(.34, .66, haze);
+  vec2 far = p + look * .010; float light = 0.; vec3 lamps = vec3(0.);
+  for (int i = 0; i < 6; i++) { float k = float(i); vec2 at = vec2((k + .5) / 6. * ar, -.03 + .012 * sin(k * 2.)); float lean = .34 * sin(t * (.11 + .013 * k) + k * 1.9), on = smoothstep(k * .09, k * .09 + .4, day);
+    float b = beam(far, at, lean, .085) * on; light += b; lamps += mix(vec3(1.,.80,.52), vec3(.52,.74,1.), mod(k, 2.)) * b; }
+  float quiet = mix(mix(1., .50, smoothstep(.40, .60, px.x / res.x)), mix(1., .35, smoothstep(.40, .55, px.y / res.y)), tall);
+  col += lamps * (.10 + .34 * haze) * quiet;
+  // speaker, cropped by the left edge like the photograph he comes from
+  float H = mix(min(.96, ar * .62), .47, tall), W = H * 1040. / 1440.; vec2 f = (p - look * vec2(-.006, -.003) - vec2(mix(0., .5 * ar - .50 * W, tall) - .014 * (1. - tall), mix(1.004 - H, .035, tall))) / vec2(W, H);
+  float in_ = step(0., f.y) * step(f.x, 1.) * step(f.y, 1.) * step(0., f.x); vec4 a = texture(man, clamp(f, 0., 1.)) * vec4(1., 1., 1., in_); a.a *= mix(1., smoothstep(0., .10, f.x) * smoothstep(1., .72, f.y), tall);
+  col += vec3(1.,.82,.58) * exp(-dot((f - vec2(.52, .35)) * vec2(1., .9), (f - vec2(.52, .35)) * vec2(1., .9)) * 5.) * .16 * up * (.6 + .6 * haze);
+  float edge = 0.; for (int i = 1; i < 6; i++) edge += clamp(a.a - texture(man, clamp(f + vec2(.0035, -.0022) * float(i), 0., 1.)).a, 0., 1.) / 5.;
+  vec3 m = a.rgb * mix(vec3(.16,.22,.38), vec3(1.10,1.0,.92) * (1.02 + .05 * sin(t * .5)), up); m += edge * (a.rgb * 1.1 + .05) * mix(vec3(.2,.3,.5), vec3(1.,.80,.55), up) * .75; col = mix(col, m, a.a);
+  col += lamps * haze * .07 * quiet;
+  for (int i = 0; i < 18; i++) { float k = float(i), l = fract(t * (.012 + .012 * hash(vec2(k, 3.))) + hash(vec2(k, 1.))); vec2 at = vec2(hash(vec2(k, 2.)) * ar + .05 * sin(t * .3 + k), 1. - l); vec2 d = p - at + look * .014; col += vec3(1.,.88,.68) * exp(-dot(d, d) / (.0000022 + .000006 * hash(vec2(k, 6.)))) * sin(l * 3.14) * (.12 + light * .8) * up; }
+  col = mix(col, vec3(.035,.058,.112), smoothstep(.70, 1., p.y) * .88);
+  col = mix(base, col, smoothstep(0., .10, p.y)); o = vec4(col + (hash(px + fract(t)) - .5) * .018, 1.);
+}`;
+
 const canyon = common + `
 uniform sampler2D paint, map;
 void main(){
@@ -118,4 +143,5 @@ async function scene(host, frag, files, progress) {
 }
 
 scene(document.querySelector('.climb'), climb, { gold: 'land-gold', dusk: 'land-dusk', night: 'land-night', map: 'land-map', clouds: 'clouds', wall: 'climb' }, host => { const v = -host.getBoundingClientRect().top / innerHeight; host.style.setProperty('--gone', ease(.22, .62, v)); return { day: ease(.08, 1.25, v), rise: Math.min(2, Math.max(0, v)) }; });
+scene(document.querySelector('#talk'), stage, { man: 'speaker', clouds: 'clouds' }, host => ({ day: ease(.45, 1.05, 1 - host.getBoundingClientRect().top / innerHeight) }));
 scene(document.querySelector('.canyon'), canyon, { paint: 'canyon', map: 'canyon-map' }, host => ({ day: ease(.35, .98, 1 - host.getBoundingClientRect().top / innerHeight) }));

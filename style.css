@@ -37,8 +37,10 @@ header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-wid
 #living p { max-width: 33em; }
 #living blockquote { margin-top: 1em; color: #ffd591; }
 
-#talk { position: relative; background: var(--night); color: #fff; padding: 14svh var(--gutter) 18svh; display: grid; grid-template-columns: 5fr 7fr; gap: 5vw; }
-#talk p { max-width: 34em; } #talk blockquote + p { margin-top: 1.6em; }
+#talk { position: relative; min-height: max(100svh, 720px); background: var(--night); color: #fff; padding: 15svh var(--gutter) 24svh 50vw; }
+#talk .view { position: absolute; inset: 0; height: auto; background: url(assets/speaker.webp) 0 100% / auto 94% no-repeat; }
+#talk .over { position: relative; }
+#talk h2 { margin-bottom: .6em; } #talk p { max-width: 32em; } #talk blockquote + p { margin-top: 1.4em; }
 
 #projects { background: var(--stone); padding: 18svh var(--gutter) 8svh; }
 #projects > h2 { max-width: 15em; margin-bottom: 10svh; }
@@ -61,8 +63,8 @@ article.big { padding-top: 9svh; } .big h3 { font-size: clamp(30px, 3.1vw, 54px)
   .climb header { height: 200svh; }
   header .over { position: absolute; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 9svh; pointer-events: none; }
   #living { padding-top: 58svh; }
-  #talk, article, #fun { grid-template-columns: 1fr; gap: 18px; }
-  #talk { padding-block: 10svh 14svh; } #projects { padding-top: 12svh; } #projects > h2 { margin-bottom: 5svh; }
+  article, #fun { grid-template-columns: 1fr; gap: 18px; }
+  #talk { padding: 60svh var(--gutter) 10svh; } #talk .view { background-size: auto 56svh; background-position: 50% 0; } #projects { padding-top: 12svh; } #projects > h2 { margin-bottom: 5svh; }
   #fun { padding: 6svh 0 14svh; gap: 30px; } #fun > div { padding-inline: var(--gutter); }
   .canyon .over { width: auto; right: var(--gutter); bottom: 7svh; }
 }
