@@ -78,6 +78,7 @@ article h3 { font-size: clamp(32px, 3.3vw, 60px); font-weight: 700; line-height:
 article a { color: #ffd591; font-weight: 650; }
 
 
+@keyframes ride { to { transform: translateY(var(--far)); } }
 @media (max-width: 860px), (max-aspect-ratio: 1) {
   body { font-size: 18px; }
   nav { justify-content: space-between; gap: 12px; padding-block: 12px; font-size: 17px; }
@@ -93,9 +94,9 @@ article a { color: #ffd591; font-weight: 650; }
   /* the words get solid ground of their own: the climb starts underneath */
   .climb { background: var(--night); } #fun, :is(html:not(.gl) .climb, .climb.still) #fun { color: #fff; min-height: 0; padding-block: 4svh 12svh; } #hello { margin-top: 115svh; }
   .climb .view { grid-row: 2; }
-  /* the pinned scenes run on behind the browser's bars. Safari paints its bars a flat colour if a pinned element is the size of the screen, but leaves taller ones alone.
-     The extra height is --spill; scene.js still composes the picture for the screen */
-  .canyon, .climb { --spill: 150px; } .canyon .view, .climb .view { height: calc(100vh + var(--spill)); height: calc(100lvh + var(--spill)); top: -60px; }
+  /* the pinned scenes run on behind the browser's bars, by --spill; scene.js still composes the picture for the screen */
+  .canyon, .climb { --spill: 150px; position: relative; } .canyon .view, .climb .view { height: calc(100vh + var(--spill)); height: calc(100lvh + var(--spill)); top: -70px; }
+  .ride :is(.canyon, .climb) .view { position: absolute; top: 0; left: 0; right: 0; animation: ride linear both; animation-timeline: scroll(root); }
   :is(html:not(.gl) .climb, .climb.still) #hello { background: linear-gradient(transparent 36svh, #ecd59e 58svh); }
 }
 @media (max-width: 860px) and (max-height: 720px) { header h1 { font-size: 37px; } header .over p { font-size: 18px; margin-top: .6em; } }

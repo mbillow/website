@@ -153,7 +153,7 @@ void main(){
   // keep the words readable, then settle into the blue of the next section
   vec2 p = px / res; vec3 navy = vec3(.078,.137,.247); col *= 1. - mix(.30 * smoothstep(.46, .12, p.x), .34 * smoothstep(.46, .20, p.y), tall) * (1. - night);
   col = mix(col, mix(vec3(.030,.052,.112), navy, .3), night * mix(smoothstep(.50, .12, p.x) * .30, smoothstep(.46, .10, p.y) * .35, tall)); col = mix(col, navy, max(smoothstep(.0, .02, rise) * smoothstep(.90 - rise * .7, 1., p.y), smoothstep(.45, 1., rise)));
-  col = mix(col, vec3(.078,.102,.180), tall * smoothstep(.07, .0, p.y));   // on a phone, start from the colour of the status bar
+  col = mix(col, vec3(.078,.102,.180), tall * smoothstep(.07, .0, p.y) * smoothstep(.93, .985, day));   // on a phone, the top of the page starts from the colour of the status bar
   o = vec4(col + (hash(px + fract(t)) - .5) * .014, 1.);
 }`;
 
@@ -225,6 +225,15 @@ async function start(host, frag, files, progress) {
   draw(performance.now(), true); born = 0;   // the first frame is ready before anyone scrolls to it
   new IntersectionObserver(es => { on = es.at(-1).isIntersecting; wake(); }).observe(canvas);
   for (const e of ['scroll', 'resize']) addEventListener(e, wake, { passive: true }); document.addEventListener('visibilitychange', wake); still.addEventListener('change', wake);
+}
+
+// Safari cuts sticky pictures off at its bars, so on phones the browser moves these two in step with the scroll instead (style.css, .ride)
+if (CSS.supports('animation-timeline: scroll(root)')) {
+  const lead = 70, views = ['.canyon', '.climb'].map(s => document.querySelector(s + ' .view')), measure = () => { for (const v of views) {
+    const host = v.parentElement, from = host.getBoundingClientRect().top + scrollY + v.offsetTop + lead, far = Math.max(0, host.offsetHeight - v.offsetTop - v.offsetHeight);
+    v.style.setProperty('--far', far + 'px'); v.style.animationRange = `${from}px ${from + far}px`;
+  } };
+  document.documentElement.classList.add('ride'); measure(); new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure);
 }
 
 const pinned = host => -host.getBoundingClientRect().top / innerHeight;
