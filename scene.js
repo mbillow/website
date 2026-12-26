@@ -1,4 +1,4 @@
-// Three painted scenes, each one full-screen shader: the canyon (first light), the stage (house lights to spotlights) and the climb (gold, dusk, night).
+// Three painted scenes, each one full-screen shader: the canyon (night to day), the stage (house lights to spotlights) and the climb (night to day). Between them, three small rooms for the projects.
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const vert = `#version 300 es
 in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
@@ -157,6 +157,34 @@ void main(){
 
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const ease = (a, b, x) => { const v = Math.min(1, Math.max(0, (x - a) / (b - a))); return v * v * (3 - 2 * v); };
+// The project rooms: a rendered still, one thing in it that moves, and edges that melt into the page.
+const room = (focus, samplers, motion) => common + `
+uniform sampler2D room, ${samplers};
+// one frame of a sheet of 8 by 6
+vec3 cel(sampler2D s, vec2 p, float n){ n = floor(mod(n, 48.)); return texture(s, (vec2(mod(n, 8.), floor(n / 8.)) + clamp(p, .006, .994)) / vec2(8., 6.)).rgb; }
+vec3 live(vec2 f, vec3 c){ ${motion} }
+void main(){
+  vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y), p = px / res; float tall = day;
+  vec2 f = cover(px, vec2(4., 3.), vec2(${focus}, .5), 1.03) + look * vec2(.005, .004); vec3 col = live(f, texture(room, f).rgb);
+  float side = mix(smoothstep(0., .42, p.x), 1., tall), ends = smoothstep(0., .20, p.y) * smoothstep(1., .90, p.y);
+  o = vec4(mix(vec3(.078,.137,.247), col, side * ends) + (hash(px + fract(t)) - .5) * .012, 1.);
+}`;
+const laundry = room('.5', 'drum', `
+  vec2 q = (f - vec2(0.5128, 0.6410)) / vec2(0.17521, 0.23362) + .5; float n = t * 16., in_ = smoothstep(.478, .462, length(q - .5));
+  return mix(c, mix(cel(drum, q, n), cel(drum, q, n + 1.), fract(n)), in_);`);
+const garage = room('.42', 'wire', `
+  // beads of light run down the cable to the car; the map holds how far along the cable each point is
+  vec2 w = texture(wire, f).rg, g = textureLod(wire, f, 3.).rg, h = textureLod(wire, f, 5.).rg; vec3 green = vec3(.22, 1., .55);
+  float a = fract(w.r / max(w.g, .01) * 9. - t * .8), b = fract(g.r / max(g.g, .01) * 9. - t * .8), e = fract(h.r / max(h.g, .01) * 9. - t * .8);
+  c += green * w.g * (.10 + 1.1 * exp(-pow((a - .5) * 7., 2.))) + green * g.g * .55 * exp(-pow((b - .5) * 5., 2.)) + green * h.g * .30 * (.4 + exp(-pow((e - .5) * 4., 2.)));
+  vec2 r = (f - vec2(0.2784, 0.3978)) * vec2(4., 3.), k = (f - vec2(0.4970, 0.7082)) * vec2(4., 3.); float beat = .5 + .5 * sin(t * 2.2);
+  return c + green * (exp(-dot(r, r) * 90.) * .16 * beat + exp(-dot(k, k) * 60.) * .22 * (.5 + .5 * sin(t * .8 * 6.283)));`);
+const kitchen = room('.72', 'feed', `
+  // a dose drops, sits a while, then quietly goes (somebody ate it)
+  vec2 q = (f - vec2(0.6321, 0.7547)) / vec2(0.20755, 0.27673) + .5; float s = mod(t - 37.5, 10.), n = min(s * 24., 46.), in_ = smoothstep(0., .04, q.x) * smoothstep(1., .96, q.x) * smoothstep(0., .04, q.y) * smoothstep(1., .96, q.y);
+  vec3 bowl = mix(cel(feed, q, n), cel(feed, q, 0.), smoothstep(6.5, 9., s)); vec2 l = (f - vec2(0.6321, 0.6548)) * vec2(4., 3.);
+  return mix(c, bowl, in_) + vec3(.6,.85,1.) * exp(-dot(l, l) * 900.) * .5 * step(s, 2.2) * (.5 + .5 * sin(s * 14.));`);
+
 const pointer = { x: 0, y: 0 };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { pointer.x = e.clientX / innerWidth * 2 - 1; pointer.y = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
 
@@ -196,4 +224,8 @@ async function start(host, frag, files, progress) {
 const pinned = host => -host.getBoundingClientRect().top / innerHeight;
 scene(document.querySelector('.canyon'), canyon, { ridge: 'ridge', ridgeMap: 'ridge-map', domes: 'domes', domesMap: 'domes-map', left: 'wall-left', leftMap: 'wall-left-map', right: 'wall-right', rightMap: 'wall-right-map', far: 'far', clouds: 'clouds' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - Math.min(1, Math.max(0, (v - .04) / 1.32)), rise: ease(1.07, .20, host.getBoundingClientRect().bottom / innerHeight) }; });
 scene(document.querySelector('#talk'), stage, { man: 'speaker', clouds: 'clouds' }, host => ({ day: ease(-.55, .05, pinned(host)) }));
+const stacked = host => ({ day: +(host.querySelector('.view').offsetWidth > innerWidth * .8) });
+scene(document.querySelector('#localthings'), laundry, { room: 'laundry', drum: 'laundry-drum' }, stacked);
+scene(document.querySelector('#chargepoint'), garage, { room: 'garage', wire: 'garage-wire' }, stacked);
+scene(document.querySelector('#feedernet'), kitchen, { room: 'kitchen', feed: 'kitchen-feed' }, stacked);
 scene(document.querySelector('.climb'), climb, { gold: 'land-gold', dusk: 'land-dusk', night: 'land-night', map: 'land-map', clouds: 'clouds', wall: 'climb' }, () => { const v = 1.15 - document.querySelector('#hello').getBoundingClientRect().top / innerHeight; document.documentElement.style.background = v > .4 ? '#ecd59e' : ''; return { day: 1 - ease(-.1, .62, v), rise: Math.min(2, Math.max(0, v)) }; });

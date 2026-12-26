@@ -59,14 +59,21 @@ header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-wid
 #talk .over { position: relative; }
 #talk h2 { margin-bottom: .6em; } #talk p { max-width: 32em; } #talk blockquote + p { margin-top: 1.4em; }
 
-#projects { background: var(--night); color: #fff; padding: 18svh var(--gutter) 8svh; }
-#projects > h2 { max-width: 15em; margin-bottom: 10svh; }
-article { display: grid; grid-template-columns: 5fr 7fr; gap: 5vw; padding-block: 5svh; }
-article p { margin-top: 0; max-width: 34em; } article p + p { margin-top: 1em; }
+#projects { background: var(--night); color: #fff; padding: 18svh 0 4svh; }
+#projects > h2 { max-width: 15em; margin: 0 var(--gutter) 2svh; }
+/* each room bleeds off the right edge and fades into the page on its other sides */
+article { display: grid; grid-template-columns: 37vw minmax(0, 1fr); align-items: center; min-height: 92svh; }
+article > div:last-child { grid-area: 1 / 1; padding-left: var(--gutter); }
+article .view { grid-area: 1 / 2; height: min(88svh, 47vw); background-position: 50% 50%; }
+article:not(.soon) .view { mask: linear-gradient(90deg, transparent, #000 30%), linear-gradient(transparent, #000 16%, #000 91%, transparent); mask-composite: intersect; }
+article.soon .view { background: none; }
+#localthings .view { background-image: url(assets/laundry.webp); } #chargepoint .view { background-image: url(assets/garage.webp); } #feedernet .view { background-image: url(assets/kitchen.webp); }
+article h3 { font-size: clamp(32px, 3.3vw, 60px); font-weight: 700; line-height: 1.1; } #localthings h3 { font-size: clamp(40px, 4.6vw, 84px); }
+.gripe { font: 600 clamp(20px, 1.6vw, 28px)/1.35 "Hepta Slab", Rockwell, serif; margin-top: .7em; }
 article a { color: #ffd591; font-weight: 650; }
-article.big { padding-block: 0 9svh; } .big h3 { font-size: clamp(30px, 3.1vw, 54px); line-height: 1.12; } .big p { font-size: 1.18em; }
 
 small { font-size: 14px; opacity: .72; }
+.credit { display: block; margin: 0 var(--gutter); }
 
 @media (max-width: 860px), (max-aspect-ratio: 1) {
   body { font-size: 18px; }
@@ -77,8 +84,9 @@ small { font-size: 14px; opacity: .72; }
   header .over { padding-top: 1svh; opacity: calc(1 - var(--gone, 0)); }
   #living.over { width: auto; padding-top: 22svh; background: linear-gradient(transparent, rgb(20 35 63 / .93) 20svh, var(--night) 70%); }
   #hello { padding-top: 62svh; }
-  article { grid-template-columns: 1fr; gap: 18px; }
-  #talk { padding: 60svh var(--gutter) 10svh; } #talk .view { background-size: auto 56svh; background-position: 50% 0; } #projects { padding-top: 12svh; } #projects > h2 { margin-bottom: 5svh; }
+  article { grid-template-columns: minmax(0, 1fr); gap: 6px; min-height: 0; padding-bottom: 9svh; } article .view { grid-area: 1 / 1; height: min(84vw, 62svh); } article > div:last-child { grid-area: 2 / 1; padding-inline: var(--gutter); }
+  article:not(.soon) .view { mask: linear-gradient(transparent, #000 14%, #000 91%, transparent); }
+  #talk { padding: 60svh var(--gutter) 10svh; } #talk .view { background-size: auto 56svh; background-position: 50% 0; } #projects { padding-top: 12svh; }
   /* the words get solid ground of their own: the climb starts underneath */
   .climb { background: var(--night); } #fun, .climb.soon #fun { color: #fff; min-height: 0; padding-block: 4svh 12svh; } #hello { margin-top: 115svh; }
   .climb .view { grid-row: 2; }
