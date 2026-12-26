@@ -17,24 +17,31 @@ blockquote { font: 600 clamp(23px, 2.1vw, 36px)/1.35 "Hepta Slab", Rockwell, ser
 .links { display: flex; flex-wrap: wrap; gap: 6px 28px; font-weight: 700; }
 
 /* the painted scenes: a still image first, the moving one on top once it is ready */
-.view { height: 100vh; height: 100lvh; background: url(assets/still.webp) 0 50% / cover; overflow: clip; }
+.view { height: 100vh; height: 100lvh; background: url(assets/still.webp) 0 50% / cover; }
+/* while a moving scene loads, wait on plain colour: the stills are framed differently and would ghost through the fade */
+.canyon.soon .view { background: #13161f; }
+#talk.soon .view { background: none; }
 .view canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; }
 .live canvas { opacity: 1; }
 
-/* clip, not hidden: a pinned scene must stop where its block ends */
-.canyon, .climb { overflow: clip; }
-.canyon .view, .climb .view { position: sticky; top: 0; margin-bottom: -100vh; margin-bottom: -100lvh; }
+/* the scene shares the grid with its text and stays pinned until the block ends; nothing may overlap or clip the canvas */
+.canyon, .climb { display: grid; grid-template-columns: minmax(0, 1fr); }
+.canyon .view, .climb .view { grid-area: 1 / 1; position: sticky; top: 0; align-self: start; }
+.canyon .view { grid-row: 1 / 3; }
+.canyon header, .climb section { grid-area: 1 / 1; }
+.canyon section { grid-area: 2 / 1; }
 .canyon header, .canyon section, .climb section { position: relative; }
 .canyon { color: #fff; }
-.canyon .view { background: linear-gradient(90deg, rgb(19 22 33 / .85), transparent 60%), url(assets/canyon.webp) 50% 42% / cover; }
+.canyon:not(.soon) .view { background: linear-gradient(90deg, rgb(19 22 33 / .85), transparent 60%), url(assets/canyon.webp) 50% 42% / cover; }
 .canyon .over { margin-left: var(--gutter); width: min(43vw, 860px); }
-.canyon header { height: 125vh; height: 125svh; }
+.canyon header { height: 185vh; height: 185svh; }
 nav { display: flex; gap: 30px; padding: 24px var(--gutter); }
 nav a { font-weight: 650; text-decoration: none; padding: 8px 0; }
 nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 header .over { padding-top: 17svh; }
 header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-width: 21em; font-weight: 500; }
 .climb { color: #fff; }
+.climb.soon .view { background: linear-gradient(#8ab6c4, #ffdba4 44%, #b7a263 46%, #8d8a52); }
 .climb .over { margin-left: 42vw; width: min(50vw, 760px); padding-right: 2vw; }
 #hello { margin-top: 115svh; min-height: 100svh; padding-block: 24svh 16svh; }
 
@@ -63,9 +70,8 @@ small { font-size: 14px; opacity: .72; }
 @media (max-width: 860px), (max-aspect-ratio: 1) {
   body { font-size: 18px; }
   nav { justify-content: space-between; gap: 12px; padding-block: 12px; font-size: 17px; }
-  .canyon .view { background-image: linear-gradient(0deg, rgb(19 22 33 / .95) 35%, transparent 65%), url(assets/canyon.webp); }
+  .canyon:not(.soon) .view { background-image: linear-gradient(0deg, rgb(19 22 33 / .95) 35%, transparent 65%), url(assets/canyon.webp); }
   .canyon .over, .climb .over { margin-left: 0; width: auto; padding-inline: var(--gutter); }
-  .canyon header { height: 150svh; }
   header .over { position: absolute; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 9svh; pointer-events: none; opacity: calc(1 - var(--gone, 0)); }
   #living { width: auto; padding-top: 58svh; }
   #hello { padding-top: 62svh; }

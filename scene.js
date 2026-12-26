@@ -35,7 +35,7 @@ void main(){
   float cd = smoothstep(.25, .95, c.r) * smoothstep(.01, .09, el) * .82; vec3 cc = mix(three(vec3(.60,.64,.74), vec3(.42,.34,.50), vec3(.08,.13,.25)), three(vec3(1.,.93,.82), vec3(1.,.66,.52), vec3(.20,.28,.44)), c.g);
   sky = mix(sky, cc, cd); sky = mix(sky, three(vec3(1.,.98,.88), vec3(1.,.80,.55), vec3(1.)), smoothstep(.0205, .019, sd) * (1. - night_));
   // land
-  vec3 g = mix(texture(gold, q).rgb, texture(dusk, q).rgb, smoothstep(.05, .5, day)); g = mix(g, texture(night, q).rgb, smoothstep(.5, .95, day));
+  vec2 gx = dFdx(uv) * .7, gy = dFdy(uv) * .7; vec3 g = mix(textureGrad(gold, q, gx, gy).rgb, textureGrad(dusk, q, gx, gy).rgb, smoothstep(.05, .5, day)); g = mix(g, textureGrad(night, q, gx, gy).rgb, smoothstep(.5, .95, day));
   float z = 560. / max(m.r, .07); vec2 ground = vec2(az * z, z) / 5200.; float shade = textureLod(clouds, ground + vec2(t * .0045, t * .0012), 3.).r * exp(-z / 6500.);
   g *= 1. - .34 * shade * (1. - night_ * .5);
   float rip = texture(clouds, vec2(q.x * 7. + t * .010, q.y * 34. - t * .035)).b, rip2 = texture(clouds, vec2(q.x * 5. - t * .013, q.y * 27.)).b;
@@ -44,11 +44,11 @@ void main(){
   vec2 fire = (q - vec2(.565, .845)) * vec2(aspect, 1.); float flick = .8 + .12 * sin(t * 11.) + .08 * sin(t * 23. + 1.); 
   g += night_ * flick * (vec3(1.,.55,.18) * exp(-dot(fire, fire) / .00016) * .5 + vec3(1.,.82,.5) * exp(-dot(fire, fire) / .0000045));
   vec3 col = mix(sky, g, m.b); col += near * m.b * three(vec3(.10,.06,.0), vec3(.10,.03,.0), vec3(0.));
-  for (int i = 0; i < 6; i++) { float k = float(i), slot = k > 2. ? k - 2. : -k, life = fract(t * .0105 + .32), w = .0052 + .0016 * hash(vec2(k, 2.)); vec2 at = vec2(-.75 + life * 1.6 + slot * .019, .135 + .03 * sin(life * 9.) - .009 * abs(slot) + .003 * sin(t * .7 + k)); float beat = .35 + .75 * sin(t * (5.4 + hash(vec2(k, 5.))) + k * 2.) * smoothstep(-.5, .5, sin(t * .5 + k * .6)); col = mix(col, three(vec3(.20,.24,.32), vec3(.20,.14,.24), vec3(0.)), bird(vec2(az, el) - at, w, beat) * (1. - night_) * .85); }
+  if (night_ < 1.) for (int i = 0; i < 6; i++) { float k = float(i), slot = k > 2. ? k - 2. : -k, life = fract(t * .0105 + .32), w = .0052 + .0016 * hash(vec2(k, 2.)); vec2 at = vec2(-.75 + life * 1.6 + slot * .019, .135 + .03 * sin(life * 9.) - .009 * abs(slot) + .003 * sin(t * .7 + k)); float beat = .35 + .75 * sin(t * (5.4 + hash(vec2(k, 5.))) + k * 2.) * smoothstep(-.5, .5, sin(t * .5 + k * .6)); col = mix(col, three(vec3(.20,.24,.32), vec3(.20,.14,.24), vec3(0.)), bird(vec2(az, el) - at, w, beat) * (1. - night_) * .85); }
   // wall and climber
   float H = res.y * 1.16 * (1. + eye * .07), W = H * 2. / 3.; vec2 f = px - vec2(mix(-.02, -.13, tall) * W + max(0., res.x / res.y - 1.9) * res.y * .12, -.128 * H + rise * res.y * .035);
   f -= look * vec2(-.013, -.008) * res.y; f /= vec2(W, H); vec2 fq = vec2(f.x, f.y); if (fq.x < 0.) fq.x = -fq.x * .5; if (fq.y < 0.) fq.y = -fq.y * .5;
-  vec4 a = texture(wall, vec2(min(fq.x, .998), min(fq.y, .998))); a.a *= step(f.x, .99);
+  vec4 a = textureGrad(wall, vec2(min(fq.x, .998), min(fq.y, .998)), dFdx(f) * .7, dFdy(f) * .7); a.a *= step(f.x, .99);
   float lum = dot(a.rgb, vec3(.33)), side = smoothstep(.0, .34, f.x);
   vec3 w = a.rgb * mix(three(vec3(.80,.90,1.08), vec3(.66,.60,.86), vec3(.13,.20,.38)), three(vec3(1.13,.98,.80), vec3(1.10,.78,.66), vec3(.26,.38,.62)), smoothstep(.15, .75, lum)); w *= mix(.70, 1.04, side);
   float edge = clamp(a.a - texture(wall, vec2(clamp(f.x + .0045, 0., .998), min(fq.y, .998))).a, 0., 1.) * step(f.x, .97); w += edge * three(vec3(.34,.25,.13), vec3(.46,.20,.11), vec3(.08,.13,.22)) * (1. - .3 * night_);
@@ -57,7 +57,7 @@ void main(){
   // chalk off the top hand
   for (int i = 0; i < 9; i++) { float k = float(i), l = fract(t / 6.5 + k * .012), n = hash(vec2(k, 9.)); vec2 at = vec2(.335 + (n - .35) * .13 * l + .02 * sin(l * 5. + k), .20 + l * l * .16 + (hash(vec2(k, 4.)) - .6) * .05 * l); float d = distance(f * vec2(1., 1.5), at * vec2(1., 1.5)); col = mix(col, three(vec3(1.,.96,.9), vec3(1.,.8,.72), vec3(.55,.66,.85)), exp(-d * d / (.00001 + l * .00035)) * smoothstep(.75, .1, l) * .30); }
   // fireflies
-  for (int i = 0; i < 12; i++) { float k = float(i); vec2 at = vec2(.40 + .6 * hash(vec2(k, 1.)), .72 + .25 * hash(vec2(k, 2.))) + .02 * vec2(sin(t * .31 + k * 4.), cos(t * .43 + k * 2.)); vec2 d = (px / res - at) * vec2(res.x / res.y, 1.); col += night_ * vec3(.95,.86,.42) * exp(-dot(d, d) / .000012) * pow(max(0., sin(t * .9 + k * 2.3)), 3.); }
+  if (night_ > 0.) for (int i = 0; i < 12; i++) { float k = float(i); vec2 at = vec2(.40 + .6 * hash(vec2(k, 1.)), .72 + .25 * hash(vec2(k, 2.))) + .02 * vec2(sin(t * .31 + k * 4.), cos(t * .43 + k * 2.)); vec2 d = (px / res - at) * vec2(res.x / res.y, 1.); col += night_ * vec3(.95,.86,.42) * exp(-dot(d, d) / .000012) * pow(max(0., sin(t * .9 + k * 2.3)), 3.); }
   vec3 mist = vec3(.078,.137,.247); col = mix(col, mist, tall * night_ * smoothstep(.40, .66, px.y / res.y + .03 * (textureLod(clouds, vec2(px.x / res.x * .3 + t * .004, .3), 3.).b - .5)));
   col = mix(col, vec3(.078,.137,.247), night_ * smoothstep(.80, 1., px.y / res.y));
   o = vec4(col + (hash(px + fract(t)) - .5) * .018, 1.);
@@ -93,16 +93,19 @@ uniform sampler2D paint, map;
 void main(){
   vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y); float tall = step(res.x, res.y);
   vec2 uv = cover(px, vec2(2000., 1344.), vec2(mix(.04, .507, tall), mix(.42, .0, tall)), mix(1.22, 1.07, tall) + (1. - intro) * .05), q = uv; vec3 m;
-  for (int i = 0; i < 4; i++) { m = texture(map, q).rgb; q = uv + look * vec2(.017, .011) * (m.r - .45) + vec2(0., (1. - day) * .035 * (m.r - .45)); }
+  for (int i = 0; i < 4; i++) { m = texture(map, q).rgb; q = uv + look * vec2(.017, .011) * (m.r - .45) + vec2(0., day * .045 * (m.r - .45)); }
   q += m.g * vec2(sin(t * 1.3 + q.x * 60. + q.y * 25.) + .5 * sin(t * 2.7 + q.y * 90.), .4 * sin(t * 1.7 + q.x * 80.)) * .0011;
-  m = texture(map, q).rgb; vec3 c = texture(paint, q).rgb;
-  // first light sweeps in from the right as the page opens, over the high rock first, and leaves before the talk
-  float sweep = q.x * .75 + (1. - q.y) * .35 + m.b * .22, lit = smoothstep(0., .34, sweep - mix(1.35, -.28, day * intro));
+  m = texture(map, q).rgb; vec3 c = textureGrad(paint, q, dFdx(uv) * .7, dFdy(uv) * .7).rgb;
+  // first light sweeps in as the page opens; scrolling sends it back up the rock, through red dusk, to moonlight
+  float sweep = q.x * .75 + (1. - q.y) * .35 + m.b * .22, night = smoothstep(.45, 1., day), line = mix(mix(1.35, -.28, intro), 1.62, smoothstep(.12, .86, day)), lit = smoothstep(0., .34, sweep - line);
   float gust = .5 + .5 * sin(q.x * 5. - t * .11 + sin(q.y * 4. + t * .07) * 1.4);
-  vec3 cold = c * vec3(.30,.40,.66) + vec3(.012,.022,.05); vec3 warm = c * mix(vec3(.90,.88,.96), vec3(1.16,1.02,.86), m.b) * mix(1., mix(.80, 1.06, gust), .7);
-  vec3 col = mix(cold, warm, lit); 
+  vec3 shade = c * mix(mix(vec3(.30,.40,.66), vec3(.42,.36,.62), smoothstep(.1, .5, day)), vec3(.15,.23,.46), night) + vec3(.012,.022,.05);
+  shade += c * m.b * vec3(.16,.26,.46) * night * (.8 + .2 * gust);
+  vec3 sunlit = c * mix(vec3(.90,.88,.96), vec3(1.16,1.02,.86), m.b) * mix(1., mix(.80, 1.06, gust), .7), red = c * mix(vec3(.86,.62,.70), vec3(1.42,.74,.44), m.b);
+  vec3 col = mix(shade, mix(sunlit, red, smoothstep(.10, .55, day)), lit);
   for (int i = 0; i < 16; i++) { float k = float(i), l = fract(t * (.018 + .012 * hash(vec2(k, 3.))) + hash(vec2(k, 1.))); vec2 at = vec2(hash(vec2(k, 2.)) + .10 * l + .012 * sin(t * .5 + k), 1. - l * .9); vec2 d = (px / res - at) * vec2(res.x / res.y, 1.) + look * .02; col += lit * vec3(1.,.80,.50) * exp(-dot(d, d) / (.000004 + .000012 * hash(vec2(k, 6.)))) * sin(l * 3.14) * .42; }
-  float x = px.x / res.x, y = px.y / res.y; float dark = mix(smoothstep(.58, .12, x) * .80, max(smoothstep(.44, .72, y) * .93, smoothstep(.14, .02, y) * .6), tall); col = mix(col, vec3(.075,.085,.13), dark); col = mix(col, vec3(.078,.137,.247), (1. - day) * smoothstep(.70, 1., y));
+  if (night > 0.) for (int i = 0; i < 14; i++) { float k = float(i); vec2 at = vec2(.34 + .64 * hash(vec2(k, 1.)), .30 + .62 * hash(vec2(k, 2.))) + .022 * vec2(sin(t * .31 + k * 4.), cos(t * .43 + k * 2.)); vec2 d = (px / res - at) * vec2(res.x / res.y, 1.); float g = dot(d, d); col += night * vec3(.98,.84,.40) * (exp(-g / .000007) + .10 * exp(-g / .0005)) * pow(max(0., sin(t * .8 + k * 2.3)), 3.); }
+  float x = px.x / res.x, y = px.y / res.y; float dark = mix(smoothstep(.58, .12, x) * .80, max(smoothstep(.44, .72, y) * .93, smoothstep(.14, .02, y) * .6), tall); col = mix(col, vec3(.075,.085,.13), dark); col = mix(col, vec3(.078,.137,.247), night * smoothstep(.62, 1., y));
   o = vec4(col + (hash(px + fract(t)) - .5) * .018, 1.);
 }`;
 
@@ -111,8 +114,9 @@ const ease = (a, b, x) => { const v = Math.min(1, Math.max(0, (x - a) / (b - a))
 const pointer = { x: 0, y: 0 };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { pointer.x = e.clientX / innerWidth * 2 - 1; pointer.y = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
 
-async function scene(host, frag, files, progress) {
-  const canvas = host.querySelector('canvas'), gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return;
+const scene = (host, ...rest) => { if (self.WebGL2RenderingContext) host.classList.add('soon'); new IntersectionObserver((e, seen) => { if (e.some(x => x.isIntersecting)) { seen.disconnect(); start(host, ...rest); } }, { rootMargin: '200% 0px' }).observe(host); };
+async function start(host, frag, files, progress) {
+  const canvas = host.querySelector('canvas'), gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return host.classList.remove('soon');
   const program = gl.createProgram();
   for (const [kind, code] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) { const s = gl.createShader(kind); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(program, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); }
   gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return; gl.useProgram(program);
@@ -121,15 +125,17 @@ async function scene(host, frag, files, progress) {
   const images = await Promise.all(Object.values(files).map(f => load(`assets/${f}.webp`)));
   Object.keys(files).forEach((name, i) => {
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, images[i]); const loop = name === 'clouds'; if (loop) gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, loop ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, loop ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE); gl.uniform1i(u(name), i);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, images[i]); const loop = name === 'clouds', data = name === 'map'; if (!data) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, data ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, loop ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE); gl.uniform1i(u(name), i);
   });
-  let on = false, id = 0, born = 0, last = 0, scale = Math.min(devicePixelRatio || 1, 1.5), slow = 0, day = null; const look = { x: 0, y: 0 };
+  let on = false, id = 0, born = 0, last = 0, trim = 1, slow = 0, day = null; const look = { x: 0, y: 0 };
   const draw = now => {
     id = 0; if (!on || document.hidden) return; const calm = still.matches; born ||= now; const dt = Math.min(100, now - last); last = now;
-    // drop resolution if this device can't keep up
-    if (!calm && now - born > 2500 && scale > .6) { slow = dt > 30 ? slow + 1 : Math.max(0, slow - 1); if (slow > 25) { scale *= .75; slow = 0; } }
-    const w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+    const cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = devicePixelRatio || 1, sharp = Math.min(dpr, 2, Math.max(1, Math.sqrt(8e6 / (cw * ch))));
+    // soften a little only if the device is truly struggling (under 20 frames a second), never below one pixel per CSS pixel
+    if (!calm && now - born > 3000 && trim > .6) { slow = dt > 50 ? slow + 1 : 0; if (slow > 40) { trim *= .8; slow = 0; } }
+    const scale = Math.max(Math.min(1, dpr), sharp * trim);
+    const w = Math.round(cw * scale), h = Math.round(ch * scale); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     const p = progress(host); day = day === null || calm ? p.day : day + (p.day - day) * Math.min(1, dt * .006); const k = Math.min(1, dt * .0035); look.x += (pointer.x - look.x) * k; look.y += (pointer.y - look.y) * k;
     const drift = now * .00025; gl.uniform2f(at.res, w, h); gl.uniform2f(at.look, calm ? 0 : look.x + .22 * Math.sin(drift), calm ? 0 : look.y * .8 + .18 * Math.sin(drift * 1.3));
     gl.uniform1f(at.t, calm ? 40 : (now / 1000 + 36) % 3600); gl.uniform1f(at.day, day); gl.uniform1f(at.rise, p.rise || 0); gl.uniform1f(at.intro, calm ? 1 : 1 - (1 - Math.min(1, (now - born) / 3200)) ** 3);
@@ -138,10 +144,10 @@ async function scene(host, frag, files, progress) {
   const wake = () => { if (!id) id = requestAnimationFrame(draw); };
   new IntersectionObserver(([e]) => { on = e.isIntersecting; wake(); }).observe(canvas);
   for (const e of ['scroll', 'resize']) addEventListener(e, wake, { passive: true }); document.addEventListener('visibilitychange', wake); still.addEventListener('change', wake);
-  canvas.addEventListener('webglcontextlost', () => { host.classList.remove('live'); on = false; });
+  canvas.addEventListener('webglcontextlost', () => { host.classList.remove('live', 'soon'); on = false; });
 }
 
 const pinned = host => -host.getBoundingClientRect().top / innerHeight;
-scene(document.querySelector('.canyon'), canyon, { paint: 'canyon', map: 'canyon-map' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - .8 * ease(.75, 1.5, v) }; });
+scene(document.querySelector('.canyon'), canyon, { paint: 'canyon', map: 'canyon-map' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: ease(.04, 1.5, v) }; });
 scene(document.querySelector('#talk'), stage, { man: 'speaker', clouds: 'clouds' }, host => ({ day: ease(-.55, .05, pinned(host)) }));
 scene(document.querySelector('.climb'), climb, { gold: 'land-gold', dusk: 'land-dusk', night: 'land-night', map: 'land-map', clouds: 'clouds', wall: 'climb' }, host => { const v = pinned(host); return { day: ease(.05, 1.05, v), rise: Math.min(2, Math.max(0, v)) }; });
