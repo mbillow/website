@@ -8,71 +8,80 @@
 <meta property="og:title" content="Marc Billow">
 <meta property="og:description" content="I break things for a living and for fun, mostly on purpose.">
 <meta property="og:type" content="website">
+<meta name="theme-color" content="#14233f">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="scene.js"></script>
 </head>
 <body id="top">
-<canvas id="scene" aria-hidden="true"></canvas>
 
-<header>
-  <nav aria-label="Main"><a href="#living">Work</a><a href="#talk">Talk</a><a href="#annoyed">Projects</a><a href="#hello">Say hello</a></nav>
-  <div class="intro">
-    <h1>Howdy, I’m Marc.</h1>
-    <p>I break things for a living and for fun, mostly on purpose, so they hold up when it happens by accident.</p>
-  </div>
-</header>
-
-<main>
-  <section id="fun">
-    <img src="assets/climbing.webp" width="1240" height="1534" alt="Marc in a grey helmet and yellow climbing shoes, halfway up a limestone face">
-    <h2>Yes, the shoes are accurate.</h2>
-    <p>That’s me over there, drawn from this photo. When I’m not on a wall I’m cooking, automating the house, or halfway through a DIY project that was supposed to take an afternoon.</p>
-  </section>
-
-  <section id="living" data-prop="servers">
+<div class="climb">
+  <div class="view"><canvas aria-hidden="true"></canvas></div>
+  <header>
+    <nav aria-label="Main"><a href="#living">Work</a><a href="#talk">Talk</a><a href="#projects">Projects</a><a href="#hello">Say hello</a></nav>
+    <div class="over">
+      <h1>Howdy, I’m Marc.</h1>
+      <p>I break things for a living and for fun, mostly on purpose, so they hold up when it happens by accident.</p>
+    </div>
+  </header>
+  <section id="living" class="over">
     <h2>The “for a living” part</h2>
     <p>I’m a Principal Engineer at Indeed. My teams run the compute platform under nearly everything the site does, on AWS, Kubernetes, Vault and Envoy.</p>
     <p>If we do it right, the engineers building on top never have to think about any of that. Getting there takes some breaking. Here’s how I explained testing that a cluster heals itself:</p>
     <blockquote>“You pick one, you kill it. I do it all the time. It’s really fun.”</blockquote>
   </section>
+</div>
 
-  <section id="talk" data-prop="mic">
+<main>
+  <section id="talk">
     <h2>I said that on a stage</h2>
-    <p><strong>All the 9s: Keeping Vault resilient and reliable at Indeed.com</strong><br>HashiConf 2023, San Francisco</p>
-    <p>It covers what we learned from more than eight years of running Vault, and what actually takes a data center out:</p>
-    <blockquote>“Normally, it’s somebody with a shovel hitting a fiber line. Sometimes, it’s rain coming through the roof. Who knows.”</blockquote>
-    <p class="links"><a href="https://youtu.be/-lotQe6Gylg">Watch the talk</a><a href="https://www.hashicorp.com/en/resources/all-the-9s-keeping-vault-resilient-and-reliable-at-indeed-com">Read the transcript</a></p>
+    <div>
+      <blockquote>“Normally, it’s somebody with a shovel hitting a fiber line. Sometimes, it’s rain coming through the roof. Who knows.”</blockquote>
+      <p>That’s me on what actually takes a data center out, and on what we learned from more than eight years of running Vault.</p>
+      <p><strong>All the 9s: Keeping Vault resilient and reliable at Indeed.com</strong><br>HashiConf 2023, San Francisco</p>
+      <p class="links"><a href="https://youtu.be/-lotQe6Gylg">Watch the talk</a><a href="https://www.hashicorp.com/en/resources/all-the-9s-keeping-vault-resilient-and-reliable-at-indeed-com">Read the transcript</a></p>
+    </div>
   </section>
 
-  <section id="annoyed" data-prop="parking">
+  <section id="projects">
     <h2>Then there’s the stuff that annoyed me</h2>
-    <p>Most of my side projects start the same way. In 2018, my apartment switched to a terrible app for guest parking. My friends deserved better, so I <a href="https://github.com/mbillow/guest-parking">wrote my own</a>.</p>
+    <article>
+      <h3>My apartment’s guest parking app was terrible</h3>
+      <p>My friends deserved better, so in 2018 I <a href="https://github.com/mbillow/guest-parking">wrote my own</a>.</p>
+    </article>
+    <article>
+      <h3>My phone carrier had a website, and I wanted an API</h3>
+      <p>In 2021 I <a href="https://github.com/mbillow/python-redpocket">wrote one for Red Pocket Mobile</a>, and learned that their system thinks 0000-00-00 is a date. From the commit log: “because API design is hard...”</p>
+    </article>
+    <article>
+      <h3>The car charger didn’t talk to the rest of my house</h3>
+      <p>Since 2022 I’ve maintained <a href="https://github.com/mbillow/ha-chargepoint">ChargePoint for Home Assistant</a> and <a href="https://github.com/mbillow/python-chargepoint">the Python library</a> underneath it. You can start, stop and track a charge from the same place as your lights.</p>
+    </article>
+    <article class="big">
+      <h3>And the washing machine wanted an account</h3>
+      <div>
+        <p><a href="https://github.com/mbillow/localthings">LocalThings</a> runs Samsung washers, fridges, ovens and air conditioners from Home Assistant, over your own network, with no cloud account.</p>
+        <p>This one got away from me. More than 2,100 people have starred it, <a href="https://www.xda-developers.com/swapped-samsung-smartthings-for-home-assistant-integration-appliances/">XDA wrote about switching to it</a>, and contributors now help me test it against captures from over 90 real appliances.</p>
+      </div>
+    </article>
   </section>
 
-  <section id="phone" data-prop="phone">
-    <h2>My phone carrier had a website</h2>
-    <p>I wanted an API. In 2021 I <a href="https://github.com/mbillow/python-redpocket">wrote one for Red Pocket Mobile</a>, and learned that their system thinks 0000-00-00 is a date. From the commit log:</p>
-    <blockquote>“Handle 0000-00-00... because API design is hard...”</blockquote>
-  </section>
-
-  <section id="charger" data-prop="charger">
-    <h2>The car charger had an app</h2>
-    <p>It didn’t talk to the rest of my house. Since 2022 I’ve maintained <a href="https://github.com/mbillow/ha-chargepoint">ChargePoint for Home Assistant</a> and <a href="https://github.com/mbillow/python-chargepoint">the Python library</a> underneath it, so you can start, stop and track a charge from the same place as your lights.</p>
-  </section>
-
-  <section id="localthings" data-prop="washer">
-    <h2>And the washing machine wanted an account</h2>
-    <p><a href="https://github.com/mbillow/localthings">LocalThings</a> runs Samsung washers, fridges, ovens and air conditioners from Home Assistant, over your own network, with no cloud account.</p>
-    <p>This one got away from me. More than 2,100 people have starred it, <a href="https://www.xda-developers.com/swapped-samsung-smartthings-for-home-assistant-integration-appliances/">XDA wrote about switching to it</a>, and contributors now help me test it against captures from over 90 real appliances.</p>
+  <section id="fun">
+    <img src="assets/climbing.webp" width="1240" height="1534" loading="lazy" alt="Marc in a grey helmet and yellow climbing shoes, halfway up a limestone face">
+    <div>
+      <h2>Yes, that’s really me on the wall</h2>
+      <p>The painting at the top comes from this photo, taken by a friend. When I’m not on a wall I’m cooking, automating the house, or halfway through a DIY project that was supposed to take an afternoon.</p>
+    </div>
   </section>
 </main>
 
-<footer id="hello">
-  <img src="assets/portrait.webp" width="1240" height="1102" loading="lazy" alt="Marc smiling, arms crossed, in a blue T-shirt">
-  <h2>Made it. Say hello.</h2>
-  <p>I’m happy to talk about reliability, home automation, or speaking at your event. <a href="https://www.linkedin.com/in/mbillow">LinkedIn</a> is quickest. I’m also on <a href="https://bsky.app/profile/billow.me">Bluesky</a>, <a href="https://github.com/mbillow">GitHub</a> and <a href="https://instagram.com/mbillow">Instagram</a>.</p>
-  <p><a href="#top">Climb back down</a></p>
+<footer id="hello" class="canyon">
+  <div class="view"><canvas aria-hidden="true"></canvas></div>
+  <div class="over">
+    <h2>Say hello</h2>
+    <p>I’m happy to talk about reliability, home automation, or speaking at your event. <a href="https://www.linkedin.com/in/mbillow">LinkedIn</a> is quickest.</p>
+    <p>I’m also on <a href="https://bsky.app/profile/billow.me">Bluesky</a>, <a href="https://github.com/mbillow">GitHub</a> and <a href="https://instagram.com/mbillow">Instagram</a>.</p>
+  </div>
 </footer>
 </body>
 </html>
