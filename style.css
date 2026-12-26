@@ -59,7 +59,8 @@ header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-wid
 #talk { position: relative; min-height: max(100svh, 720px); background: var(--night); color: #fff; padding: 15svh var(--gutter) 24svh 50vw; }
 #talk .view { position: absolute; inset: 0; height: auto; background: url(assets/speaker.webp) 0 100% / auto 94% no-repeat; }
 #talk .over { position: relative; }
-#talk h2, #fun h2 { font-size: clamp(31px, 3.2vw, 58px); } #talk h2 { margin-bottom: .7em; } #talk p { max-width: 32em; } #talk blockquote { color: #ffd591; } #talk p + blockquote { margin-top: 1.1em; }
+#talk h2, #fun h2 { font-size: clamp(31px, 3.2vw, 58px); } #talk h2 { margin-bottom: .7em; } #talk p { max-width: 32em; } #talk blockquote { color: #ffd591; }
+#talk p + blockquote { font-size: clamp(1.15rem, 1.6vw, 1.5rem); margin-top: .45em; text-wrap: pretty; }
 
 #projects { background: var(--night); color: #fff; padding: 18svh 0 4svh; }
 #projects > h2 { max-width: 15em; margin: 0 var(--gutter); }
