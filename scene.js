@@ -24,7 +24,7 @@ void main(){
   m = texture(map, q).rgb;
   // sky
   vec2 s = uv + look * .002; float el = (.40 - s.y) / .92 / aspect, az = (s.x - .5) / .92, h = clamp(el / .24, 0., 1.);
-  vec2 sun = vec2(.46, mix(.048, -.045, smoothstep(0., .62, day))); float sd = distance(vec2(az, el), sun), near = exp(-pow(sd / .26, 2.));
+  float right = (cover(vec2(res.x, 0.), vec2(16., 9.), vec2(mix(.5, .72, tall), .5), 1.05).x - .5) / .92; vec2 sun = vec2(min(.46, right - .055), mix(.048, -.045, smoothstep(0., .62, day))); float sd = distance(vec2(az, el), sun), near = exp(-pow(sd / .26, 2.));
   vec3 sky = mix(mix(three(vec3(1.,.86,.66), vec3(.97,.60,.44), vec3(.17,.27,.45)), three(vec3(.78,.84,.80), vec3(.71,.50,.60), vec3(.09,.17,.33)), smoothstep(0., .5, h)), three(vec3(.49,.68,.76), vec3(.32,.33,.55), vec3(.035,.075,.18)), smoothstep(.3, 1., h));
   sky += near * three(vec3(.12,.05,-.03), vec3(.30,.12,.0), vec3(0.));
   vec2 sg = s * vec2(aspect, 1.) * 95.; vec2 id = floor(sg); float r = hash(id); vec2 off = vec2(hash(id + 3.), hash(id + 7.)) * .7 + .15;
