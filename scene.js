@@ -230,12 +230,13 @@ async function start(host, frag, files, progress) {
 // Safari cuts sticky pictures off at its bars, so on phones the browser moves these two in step with the scroll instead (style.css, .ride)
 if (CSS.supports('animation-timeline: scroll(root)')) {
   const lead = 70, views = ['.canyon', '.climb'].map(s => document.querySelector(s + ' .view')), measure = () => { for (const v of views) {
-    const host = v.parentElement, from = host.getBoundingClientRect().top + scrollY + v.offsetTop + lead, far = Math.max(0, host.offsetHeight - v.offsetTop - v.offsetHeight);
+    const host = v.parentElement, from = host.getBoundingClientRect().top + scrollY + v.offsetTop + lead, far = Math.max(0, host.offsetHeight - v.offsetTop - (host.matches('.climb') ? 0 : v.offsetHeight));   // the climb is the last thing on the page, so it never lets go
     v.style.setProperty('--far', far + 'px'); v.style.animationRange = `${from}px ${from + far}px`;
   } };
   document.documentElement.classList.add('ride'); measure(); new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure);
 }
 
+const phone = matchMedia('(max-width: 860px), (max-aspect-ratio: 1)');
 const pinned = host => -host.getBoundingClientRect().top / innerHeight;
 scene(document.querySelector('.canyon'), canyon, { ridge: 'ridge', ridgeMap: 'ridge-map', domes: 'domes', domesMap: 'domes-map', left: 'wall-left', leftMap: 'wall-left-map', right: 'wall-right', rightMap: 'wall-right-map', far: 'far', clouds: 'clouds' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - Math.min(1, Math.max(0, (v - .04) / 1.32)), lift: .23 * Math.min(1, Math.max(0, v - 1)) ** 1.5, rise: ease(1.07, .20, host.getBoundingClientRect().bottom / innerHeight) }; });
 scene(document.querySelector('#talk'), stage, { man: 'speaker', clouds: 'clouds' }, host => ({ day: ease(-.55, .05, pinned(host)) }));
@@ -243,4 +244,4 @@ const stacked = host => ({ day: +(host.querySelector('.view').offsetWidth > inne
 scene(document.querySelector('#localthings'), laundry, { room: 'laundry', drum: 'laundry-drum' }, stacked);
 scene(document.querySelector('#chargepoint'), garage, { room: 'garage', wire: 'garage-wire' }, stacked);
 scene(document.querySelector('#feedernet'), kitchen, { room: 'kitchen', feed: 'kitchen-feed' }, stacked);
-scene(document.querySelector('.climb'), climb, { gold: 'land-gold', dusk: 'land-dusk', night: 'land-night', map: 'land-map', clouds: 'clouds', wall: 'climb' }, () => { const v = 1.15 - document.querySelector('#hello').getBoundingClientRect().top / innerHeight; document.documentElement.style.background = v > .4 ? '#ecd59e' : ''; return { day: 1 - ease(-.1, .62, v), rise: Math.min(2, Math.max(0, v)) }; });
+scene(document.querySelector('.climb'), climb, { gold: 'land-gold', dusk: 'land-dusk', night: 'land-night', map: 'land-map', clouds: 'clouds', wall: 'climb' }, () => { const v = 1.15 - document.querySelector('#hello').getBoundingClientRect().top / innerHeight; document.documentElement.style.background = v > .4 ? '#ecd59e' : ''; return { day: 1 - (phone.matches ? ease(.05, .95, v) : ease(-.1, .62, v)), rise: Math.min(2, Math.max(0, v)) }; });
