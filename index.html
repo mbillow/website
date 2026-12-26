@@ -17,9 +17,10 @@
 <link rel="canonical" href="https://marcbillow.com/">
 <meta name="theme-color" content="#13161f">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<script>if (self.WebGL2RenderingContext) document.documentElement.classList.add('gl')</script>
 <link rel="stylesheet" href="style.css">
 <link rel="preload" href="assets/ridge.webp" as="image">
-<script type="module" src="scene.js"></script>
+<script type="module" src="scene.js" onerror="document.documentElement.classList.remove('gl')"></script>
 </head>
 <body id="top">
 

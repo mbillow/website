@@ -127,15 +127,16 @@ void main(){
   col += night * moon * (exp(-dm * 13.) * .22 + exp(-dm * dm * 260.) * .16); col = mix(col, moon * (1. - .20 * seas) * (1. - .12 * dm / mr), smoothstep(mr, mr - 1.5 / res.y, dm) * smoothstep(.62, .72, day));
   if (night < 1.) for (int i = 0; i < 3; i++) { float n = float(i), a = t * (.13 + .018 * n) + n * 2.1; vec2 b = vec2(gap - .02 + .035 * n + .10 * cos(a), .13 + .022 * n + .028 * sin(a)); col = mix(col, vec3(.13,.12,.17), bird(vec2(P.x, -P.y) - vec2(b.x, -b.y), .0092 + .0014 * n, .26 + .10 * sin(t * 1.3 + n * 3.) + .5 * smoothstep(.86, 1., sin(t * .37 + n * 2.)) * sin(t * 9.)) * (1. - night) * .85); }
   // the escarpment across the valley
-  vec2 fs = vec2(1.20, .400) * (1. + day * .02), fq = (P + look * .003 - vec2(gap - fs.x * .56, horizon - fs.y * .66)) / fs; vec4 f = at(far, fq, fs);
+  vec2 fs = vec2(1.20, .400) * (1. + day * .02), fq = (P + look * .003 - vec2(gap - fs.x * .56, horizon - fs.y * .66)) / fs; vec4 f = at(far, fq, fs); f.a *= smoothstep(1., .80, fq.x);
   float blue = smoothstep(.02, .16, f.b - f.r), grain = pow(clamp(dot(f.rgb, vec3(.3,.5,.2)) / .32, .3, 1.8), 2.2), glow = smoothstep(four(1.1, 1.05, -.1, -.4), four(.8, .55, -.5, -.8), fq.y * 1.25 - .1);
   vec3 cliff = four(vec3(.095,.18,.35), vec3(.33,.22,.31), vec3(.13,.10,.25), vec3(.008,.017,.050)); cliff = mix(cliff, vec3(.92,.36,.20), glow * low * (1. - dusk) * .62) * mix(1., grain, .8), f.rgb = mix(f.rgb * (key * power * .42 + amb * .5), cliff, blue); f.rgb = mix(f.rgb, pow(foot, vec3(2.2)), four(.12, .22, .26, .10) * smoothstep(.30, .68, fq.y)); col = mix(col, show(f.rgb), f.a);
   // the wall on the right
   float rs = .60 * max(1., ar / 1.75) * (1. + day * .03) * mix(1., .80, tall); vec2 rz = vec2(rs), rq = (P + look * .006 - vec2(mix(mx + .15, .70 * ar, tall) + day * .012 + eye * .03, -.03 - day * .02)) / rz; vec4 a = at(right, rq, rz); vec3 m = facing(rightMap, rq);
   a.rgb = rock(a.rgb, m, sunAt(.035) * smoothstep(-.35, .15, m.x * 2. - 1. - .1 + .5) , 1.25, 1.) ; a.rgb = mix(a.rgb, pow(mid, vec3(2.2)), .07); col = mix(col, show(a.rgb), a.a);
   // the domes behind him, bushes moving in the wind
-  float z = 1. + day * .022 + eye * .02; vec2 ds = vec2(2000., 1344.) * k * z, dq = (P + look * .007 - vec2(mx, feet)) / ds + vec2(1014. * k, 975. * k) / (vec2(2000., 1344.) * k); vec2 q0 = dq; dq += look * vec2(.006, .004) * about(domesMap, q0).r;
-  vec3 e = about(domesMap, dq); dq += e.g * vec2(sin(t * 1.3 + P.x * 26. + P.y * 11.), .5 * sin(t * 1.7 + P.x * 19.)) * .0011; a = at(domes, dq, ds); m = facing(domesMap, dq);
+  float z = 1. + day * .022 + eye * .02; vec2 ds = vec2(2000., 1344.) * k * z, dq = (P + look * .007 - vec2(mx, feet)) / ds + vec2(1014. * k, 975. * k) / (vec2(2000., 1344.) * k); float flip = step(dq.x, 0.); dq.x = mix(dq.x, .004 - dq.x * .55, flip); vec2 q0 = dq; dq += look * vec2(.006, .004) * about(domesMap, q0).r;
+  vec3 e = about(domesMap, dq); dq.x = max(dq.x, .001); dq += e.g * vec2(sin(t * 1.3 + P.x * 26. + P.y * 11.), .5 * sin(t * 1.7 + P.x * 19.)) * .0011; a = at(domes, dq, ds); m = facing(domesMap, dq); m.x = mix(m.x, 1. - m.x, flip);   // on very wide screens the domes mirror past their edge, mostly behind the overhang
+ 
   a.rgb = rock(a.rgb, m, sunAt(0.) * mix(.30, 1., e.b), .75, mix(.72, 1., e.r)); a.rgb = mix(a.rgb, pow(mid, vec3(2.2)), (1. - e.r) * .10); col = mix(col, show(a.rgb), a.a);
   // campfire down in the gully
   float lamp = smoothstep(.66, .86, day); if (lamp > 0.) { vec2 d = P - F; col += lamp * vec3(1.,.46,.16) * flick * (exp(-dot(d, d) * 260.) * .34 + exp(-length(d) * 9.) * .16);
@@ -143,7 +144,7 @@ void main(){
   }
   col = mix(col, foot * .8, texture(clouds, vec2(P.x * .4 + t * .003, P.y * .9)).b * smoothstep(.36, .52, P.y) * smoothstep(.95, .6, P.y) * dusk * .20);
   // the overhang on the left, always in shade, warmed by light bouncing off the far side
-  float ls = mix(.445 * ar, .53, tall) * (1. + day * .05); vec2 lz = vec2(ls, ls * 800. / 420.), lq = (P + look * .013 - vec2(mix(-.02, .62 * ar - .55, tall) - day * .02 - eye * .03, mix(-.10, -.07, tall) * ls - day * .02)) / lz; a = at(left, lq, lz); a.a *= smoothstep(1., .93, lq.y); m = facing(leftMap, lq);
+  float ls = mix(.445 * ar * (1. + .42 * clamp(ar - 2.25, 0., 1.4)), .53, tall) * (1. + day * .05); vec2 lz = vec2(ls, ls * 800. / 420.), lq = (P + look * .013 - vec2(mix(-.02, .62 * ar - .55, tall) - day * .02 - eye * .03, mix(-.10, -.07, tall) * ls - day * .02)) / lz; a = at(left, lq, lz); a.a *= smoothstep(1., .93, lq.y); m = facing(leftMap, lq);
   float bounce = power * mix(.55, .9, low) * (.35 + .9 * smoothstep(.35, 1., lq.x)) * max(0., .6 + (m.x * 2. - 1.)); vec3 shade = a.rgb; a.rgb = rock(a.rgb, m, 0., .22, .62) + shade * vec3(1.0,.52,.30) * bounce * .85; col = mix(col, show(a.rgb), a.a);
   // Marc and his boulder
   z = 1. + day * .045 + eye * .05; vec2 rds = vec2(1700., 1082.) * big * z; vec2 q = (P + look * .012 - vec2(mx, feet)) / rds + vec2(864., 713.) / vec2(1700., 1082.); a = at(ridge, q, rds); m = facing(ridgeMap, q); e = about(ridgeMap, q);
@@ -188,12 +189,16 @@ const kitchen = room('.72', 'feed', `
 const pointer = { x: 0, y: 0 };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { pointer.x = e.clientX / innerWidth * 2 - 1; pointer.y = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
 
-const scene = (host, ...rest) => { if (self.WebGL2RenderingContext) host.classList.add('soon'); new IntersectionObserver((e, seen) => { if (e.some(x => x.isIntersecting)) { seen.disconnect(); start(host, ...rest); } }, { rootMargin: '200% 0px' }).observe(host); };
+// whatever goes wrong, a scene that can't run shows its still picture
+const standIn = host => { host.classList.remove('live'); host.classList.add('still'); };
+if (self.WebGL2RenderingContext) document.documentElement.classList.add('gl');
+const scene = (host, ...rest) => { new IntersectionObserver((e, seen) => { if (e.some(x => x.isIntersecting)) { seen.disconnect(); start(host, ...rest).catch(e => { console.error(e); standIn(host); }); } }, { rootMargin: '200% 0px' }).observe(host); };
 async function start(host, frag, files, progress) {
-  const canvas = host.querySelector('canvas'), gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return host.classList.remove('soon');
+  const canvas = host.querySelector('canvas'), gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return standIn(host);
+  let dead = false; canvas.addEventListener('webglcontextlost', () => { dead = true; standIn(host); });
   const program = gl.createProgram();
   for (const [kind, code] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) { const s = gl.createShader(kind); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(program, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); }
-  gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return; gl.useProgram(program);
+  gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('scene did not link'); gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(program, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(program, 'a'), 2, gl.FLOAT, false, 0, 0);
   const u = n => gl.getUniformLocation(program, n), at = { res: u('res'), look: u('look'), t: u('t'), day: u('day'), intro: u('intro'), rise: u('rise') };
   const images = await Promise.all(Object.values(files).map(f => load(`assets/${f}.webp`)));
@@ -204,7 +209,7 @@ async function start(host, frag, files, progress) {
   });
   let on = false, id = 0, born = 0, last = 0, trim = 1, slow = 0, day = null; const look = { x: 0, y: 0 };
   const draw = (now, ahead) => {
-    id = 0; if (ahead !== true && (!on || document.hidden)) return; const calm = still.matches; born ||= now; const dt = Math.min(100, now - last); last = now;
+    id = 0; if (dead || gl.isContextLost()) return; if (ahead !== true && (!on || document.hidden)) return; const calm = still.matches; born ||= now; const dt = Math.min(100, now - last); last = now;
     const cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = devicePixelRatio || 1, sharp = Math.min(dpr, 2, Math.max(1, Math.sqrt(8e6 / (cw * ch))));
     // soften a little only if the device is truly struggling (under 20 frames a second), never below one pixel per CSS pixel
     if (!calm && now - born > 3000 && trim > .6) { slow = dt > 50 ? slow + 1 : 0; if (slow > 40) { trim *= .8; slow = 0; } }
@@ -217,9 +222,8 @@ async function start(host, frag, files, progress) {
   };
   const wake = () => { if (!id) id = requestAnimationFrame(draw); };
   draw(performance.now(), true); born = 0;   // the first frame is ready before anyone scrolls to it
-  new IntersectionObserver(([e]) => { on = e.isIntersecting; wake(); }).observe(canvas);
+  new IntersectionObserver(es => { on = es.at(-1).isIntersecting; wake(); }).observe(canvas);
   for (const e of ['scroll', 'resize']) addEventListener(e, wake, { passive: true }); document.addEventListener('visibilitychange', wake); still.addEventListener('change', wake);
-  canvas.addEventListener('webglcontextlost', () => { host.classList.remove('live', 'soon'); on = false; });
 }
 
 const pinned = host => -host.getBoundingClientRect().top / innerHeight;
