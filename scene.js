@@ -51,8 +51,9 @@ void main(){
   vec3 w = a.rgb * mix(three(vec3(.80,.90,1.08), vec3(.66,.60,.86), vec3(.17,.25,.44)), three(vec3(1.13,.98,.80), vec3(1.10,.78,.66), vec3(.40,.53,.80)), smoothstep(.15, .75, lum)); w *= mix(.70, 1.04, side);
   float edge = clamp(a.a - texture(wall, vec2(clamp(f.x + .0045, 0., .998), min(fq.y, .998))).a, 0., 1.) * step(f.x, .97); w += edge * three(vec3(.34,.25,.13), vec3(.46,.20,.11), vec3(.22,.32,.50));
   col = mix(col, w, a.a);
-  vec3 mist = vec3(.078,.137,.247); col = mix(col, mist, tall * night_ * smoothstep(.40, .66, px.y / res.y + .03 * (textureLod(clouds, vec2(px.x / res.x * .3 + t * .004, .3), 3.).b - .5)));
-  col = mix(col, vec3(.078,.137,.247), night_ * smoothstep(.80, 1., px.y / res.y));
+  // night joins the blue section above; daylight settles into warm haze at the foot of the page
+  vec3 haze = vec3(.925,.835,.620); float lit = 1. - smoothstep(.05, .45, day); col = mix(col, vec3(.078,.137,.247), night_ * smoothstep(.24, .0, px.y / res.y)); col = mix(col, haze, tall * lit * smoothstep(.40, .66, px.y / res.y + .03 * (textureLod(clouds, vec2(px.x / res.x * .3 + t * .004, .3), 3.).b - .5)));
+  col = mix(col, haze, lit * smoothstep(.74, 1., px.y / res.y));
   o = vec4(col + (hash(px + fract(t)) - .5) * .018, 1.);
 }`;
 
@@ -76,7 +77,7 @@ void main(){
   float edge = 0.; for (int i = 1; i < 6; i++) edge += clamp(a.a - texture(man, clamp(f + vec2(.0035, -.0022) * float(i), 0., 1.)).a, 0., 1.) / 5.;
   vec3 m = a.rgb * mix(vec3(.16,.22,.38), vec3(1.10,1.0,.92) * (1.02 + .05 * sin(t * .5)), up); m += edge * (a.rgb * 1.1 + .05) * mix(vec3(.2,.3,.5), vec3(1.,.80,.55), up) * .75; col = mix(col, m, a.a);
   col += lamps * haze * .07 * quiet;
-  col = mix(col, vec3(.035,.058,.112), smoothstep(.70, 1., p.y) * .88);
+  col = mix(col, base, smoothstep(.70, 1., p.y));
   col = mix(base, col, smoothstep(0., .10, p.y)); o = vec4(col + (hash(px + fract(t)) - .5) * .018, 1.);
 }`;
 
@@ -150,7 +151,7 @@ void main(){
   vec3 own = a.rgb; m.xy = mix(m.xy, vec2(.5), e.g * .55); a.rgb = rock(a.rgb, m, sunAt(-.02) * mix(mix(.35, 1., e.b), 1., e.g), 1.5, 1.); a.rgb += own * night * vec3(.10,.13,.20) * (1. - e.g); a.rgb = mix(a.rgb, own * m.b * 3. * vec3(1.02,1.0,1.10) + own * vec3(.34,.35,.42), max(night, .6 * dusk * (1. - power)) * e.g * .85); a.rgb += (own * 1.5 + .015) * edge * (vec3(.62,.80,1.15) * rising * 1.7 + vec3(.95,.50,.40) * dusk * (1. - night) * .5); col = mix(col, show(a.rgb), a.a);
   // keep the words readable, then settle into the blue of the next section
   vec2 p = px / res; vec3 navy = vec3(.078,.137,.247); col *= 1. - mix(.30 * smoothstep(.46, .12, p.x), .34 * smoothstep(.46, .20, p.y), tall) * (1. - night);
-  col = mix(col, mix(vec3(.030,.052,.112), navy, .3), night * mix(smoothstep(.50, .12, p.x) * .30, smoothstep(.46, .10, p.y) * .35, tall)); col = mix(col, navy, max(smoothstep(.0, .16, rise) * smoothstep(.70 - rise * .5, 1., p.y), smoothstep(.45, 1., rise)));
+  col = mix(col, mix(vec3(.030,.052,.112), navy, .3), night * mix(smoothstep(.50, .12, p.x) * .30, smoothstep(.46, .10, p.y) * .35, tall)); col = mix(col, navy, max(smoothstep(.0, .02, rise) * smoothstep(.90 - rise * .7, 1., p.y), smoothstep(.45, 1., rise)));
   o = vec4(col + (hash(px + fract(t)) - .5) * .014, 1.);
 }`;
 
@@ -193,6 +194,6 @@ async function start(host, frag, files, progress) {
 }
 
 const pinned = host => -host.getBoundingClientRect().top / innerHeight;
-scene(document.querySelector('.canyon'), canyon, { ridge: 'ridge', ridgeMap: 'ridge-map', domes: 'domes', domesMap: 'domes-map', left: 'wall-left', leftMap: 'wall-left-map', right: 'wall-right', rightMap: 'wall-right-map', far: 'far', clouds: 'clouds' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - Math.min(1, Math.max(0, (v - .04) / 1.32)), rise: ease(1.22, .22, host.getBoundingClientRect().bottom / innerHeight) }; });
+scene(document.querySelector('.canyon'), canyon, { ridge: 'ridge', ridgeMap: 'ridge-map', domes: 'domes', domesMap: 'domes-map', left: 'wall-left', leftMap: 'wall-left-map', right: 'wall-right', rightMap: 'wall-right-map', far: 'far', clouds: 'clouds' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - Math.min(1, Math.max(0, (v - .04) / 1.32)), rise: ease(1.07, .20, host.getBoundingClientRect().bottom / innerHeight) }; });
 scene(document.querySelector('#talk'), stage, { man: 'speaker', clouds: 'clouds' }, host => ({ day: ease(-.55, .05, pinned(host)) }));
-scene(document.querySelector('.climb'), climb, { gold: 'land-gold', dusk: 'land-dusk', night: 'land-night', map: 'land-map', clouds: 'clouds', wall: 'climb' }, () => { const v = 1.15 - document.querySelector('#hello').getBoundingClientRect().top / innerHeight; return { day: ease(.05, 1.05, v), rise: Math.min(2, Math.max(0, v)) }; });
+scene(document.querySelector('.climb'), climb, { gold: 'land-gold', dusk: 'land-dusk', night: 'land-night', map: 'land-map', clouds: 'clouds', wall: 'climb' }, () => { const v = 1.15 - document.querySelector('#hello').getBoundingClientRect().top / innerHeight; document.documentElement.style.background = v > .4 ? '#ecd59e' : ''; return { day: 1 - ease(-.1, .62, v), rise: Math.min(2, Math.max(0, v)) }; });

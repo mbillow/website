@@ -54,24 +54,20 @@
 
   <section id="projects">
     <h2>Then there’s the stuff that annoyed me</h2>
-    <article>
-      <h3>My apartment’s guest parking app was terrible</h3>
-      <p>My friends deserved better, so in 2018 I <a href="https://github.com/mbillow/guest-parking">wrote my own</a>.</p>
-    </article>
-    <article>
-      <h3>My phone carrier had a website, and I wanted an API</h3>
-      <p>In 2021 I <a href="https://github.com/mbillow/python-redpocket">wrote one for Red Pocket Mobile</a>, and learned that their system thinks 0000-00-00 is a date. From the commit log: “because API design is hard...”</p>
+    <article class="big">
+      <h3>My washing machine wanted an account</h3>
+      <div>
+        <p><a href="https://github.com/mbillow/localthings">LocalThings</a> runs Samsung washers, fridges, ovens and air conditioners from Home Assistant, over your own network, with no cloud account.</p>
+        <p>This one got away from me. More than 2,100 people have starred it, <a href="https://www.xda-developers.com/swapped-samsung-smartthings-for-home-assistant-integration-appliances/">XDA wrote about switching to it</a>, and contributors now help me test it against captures from over 90 real appliances.</p>
+      </div>
     </article>
     <article>
       <h3>The car charger didn’t talk to the rest of my house</h3>
       <p>Since 2022 I’ve maintained <a href="https://github.com/mbillow/ha-chargepoint">ChargePoint for Home Assistant</a> and <a href="https://github.com/mbillow/python-chargepoint">the Python library</a> underneath it. You can start, stop and track a charge from the same place as your lights.</p>
     </article>
-    <article class="big">
-      <h3>And the washing machine wanted an account</h3>
-      <div>
-        <p><a href="https://github.com/mbillow/localthings">LocalThings</a> runs Samsung washers, fridges, ovens and air conditioners from Home Assistant, over your own network, with no cloud account.</p>
-        <p>This one got away from me. More than 2,100 people have starred it, <a href="https://www.xda-developers.com/swapped-samsung-smartthings-for-home-assistant-integration-appliances/">XDA wrote about switching to it</a>, and contributors now help me test it against captures from over 90 real appliances.</p>
-      </div>
+    <article>
+      <h3>The pet feeder’s cloud disappeared</h3>
+      <p>When Petnet’s service went away, its smart feeders had nothing left to talk to. A group of us reverse engineered them and built <a href="https://github.com/feedernet/petnet-feeder-service">FeederNet</a>, which runs them from your own network instead. I joined in 2020 and built the web app and much of the API behind it.</p>
     </article>
   </section>
 </main>
