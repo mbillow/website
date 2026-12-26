@@ -74,7 +74,7 @@ void main(){
   float H = mix(min(.96, ar * .62), .47, tall), W = H * 1040. / 1440.; vec2 f = (p - look * vec2(-.006, -.003) - vec2(mix(0., .5 * ar - .50 * W, tall) - .014 * (1. - tall), mix(1.004 - H, .035, tall))) / vec2(W, H);
   float in_ = step(0., f.y) * step(f.x, 1.) * step(f.y, 1.) * step(0., f.x); vec4 a = texture(man, clamp(f, 0., 1.)) * vec4(1., 1., 1., in_); a.a *= mix(1., smoothstep(0., .10, f.x) * smoothstep(1., .72, f.y), tall);
   col += vec3(1.,.82,.58) * exp(-dot((f - vec2(.52, .35)) * vec2(1., .9), (f - vec2(.52, .35)) * vec2(1., .9)) * 5.) * .16 * up * (.6 + .6 * haze);
-  float edge = 0.; for (int i = 1; i < 6; i++) edge += clamp(a.a - texture(man, clamp(f + vec2(.0035, -.0022) * float(i), 0., 1.)).a, 0., 1.) / 5.;
+  float edge = 0.; for (int i = 0; i < 20; i++) edge += clamp(a.a - texture(man, clamp(f + vec2(.0175, -.011) * (float(i) + .5) / 20., 0., 1.)).a, 0., 1.) / 20.; edge *= edge;
   vec3 m = a.rgb * mix(vec3(.16,.22,.38), vec3(1.10,1.0,.92) * (1.02 + .05 * sin(t * .5)), up); m += edge * (a.rgb * 1.1 + .05) * mix(vec3(.2,.3,.5), vec3(1.,.80,.55), up) * .75; col = mix(col, m, a.a);
   col += lamps * haze * .07 * quiet;
   col = mix(col, base, smoothstep(.70, 1., p.y));
