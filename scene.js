@@ -13,13 +13,13 @@ vec2 cover(vec2 px, vec2 img, vec2 focus, float zoom){ float s = max(res.x / img
 `;
 
 const climb = common + `
-uniform sampler2D gold, dusk, night, map, clouds, wall; uniform float rise;
+uniform sampler2D gold, dusk, night, map, clouds, wall; uniform float rise, spill;
 float bird(vec2 p, float w, float beat){ float x = abs(p.x) / w; return (1. - smoothstep(.0, .1, abs(p.y / w - x * beat + x * x * .35) - .05 * (1. - x))) * step(x, 1.); }
 void main(){
-  vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y); float tall = step(res.x, res.y), eye = 1. - intro;
+  vec2 px = vec2(gl_FragCoord.x, res.y + spill - gl_FragCoord.y); float tall = step(res.x, res.y), eye = 1. - intro;
   float night_ = smoothstep(.55, 1., day), aspect = 16. / 9.;
   // valley, shifted by its depth
-  vec2 uv = cover(px, vec2(16., 9.), vec2(mix(.5, .72, tall), .5), 1.05 + eye * .05), q = uv; vec3 m = vec3(0.);
+  vec2 uv = cover(px, vec2(16., 9.), vec2(mix(.5, .72, tall), .5), 1.05 + eye * .05); uv.y = min(uv.y, 2. - uv.y); vec2 q = uv; vec3 m = vec3(0.);
   for (int i = 0; i < 4; i++) { m = texture(map, q).rgb; q = uv + (look * vec2(.016, .010) + vec2(0., rise * .035)) * (m.r + .12); }
   m = texture(map, q).rgb;
   // sky
@@ -45,7 +45,7 @@ void main(){
   if (night_ < 1.) for (int i = 0; i < 6; i++) { float k = float(i), slot = k > 2. ? k - 2. : -k, life = fract(t * .0105 + .32), w = .0052 + .0016 * hash(vec2(k, 2.)); vec2 at = vec2(-.75 + life * 1.6 + slot * .019, .135 + .03 * sin(life * 9.) - .009 * abs(slot) + .003 * sin(t * .7 + k)); float beat = .35 + .75 * sin(t * (5.4 + hash(vec2(k, 5.))) + k * 2.) * smoothstep(-.5, .5, sin(t * .5 + k * .6)); col = mix(col, three(vec3(.20,.24,.32), vec3(.20,.14,.24), vec3(0.)), bird(vec2(az, el) - at, w, beat) * (1. - night_) * .85); }
   // wall and climber
   float H = res.y * 1.16 * (1. + eye * .07), W = H * 2. / 3.; vec2 f = px - vec2(mix(-.02, -.13, tall) * W + max(0., res.x / res.y - 1.9) * res.y * .12, -.128 * H + rise * res.y * .035);
-  f -= look * vec2(-.013, -.008) * res.y; f /= vec2(W, H); vec2 fq = vec2(f.x, f.y); if (fq.x < 0.) fq.x = -fq.x * .5; if (fq.y < 0.) fq.y = -fq.y * .5;
+  f -= look * vec2(-.013, -.008) * res.y; f /= vec2(W, H); vec2 fq = vec2(f.x, f.y); if (fq.x < 0.) fq.x = -fq.x * .5; if (fq.y < 0.) fq.y = -fq.y * .5; fq.y = min(fq.y, 1.996 - fq.y);
   vec4 a = textureGrad(wall, vec2(min(fq.x, .998), min(fq.y, .998)), dFdx(f) * .7, dFdy(f) * .7); a.a *= step(f.x, .99);
   float lum = dot(a.rgb, vec3(.33)), side = smoothstep(.0, .34, f.x);
   vec3 w = a.rgb * mix(three(vec3(.80,.90,1.08), vec3(.66,.60,.86), vec3(.17,.25,.44)), three(vec3(1.13,.98,.80), vec3(1.10,.78,.66), vec3(.40,.53,.80)), smoothstep(.15, .75, lum)); w *= mix(.70, 1.04, side);
@@ -82,7 +82,7 @@ void main(){
 }`;
 
 const canyon = common + `
-uniform float rise, lift;
+uniform float rise, lift, spill;
 uniform sampler2D ridge, ridgeMap, domes, domesMap, left, leftMap, right, rightMap, far, clouds;
 vec3 four(vec3 a, vec3 b, vec3 c, vec3 d){ return day < .34 ? mix(a, b, smoothstep(0., .34, day)) : day < .62 ? mix(b, c, smoothstep(.34, .62, day)) : mix(c, d, smoothstep(.62, 1., day)); }
 float four(float a, float b, float c, float d){ return four(vec3(a), vec3(b), vec3(c), vec3(d)).x; }
@@ -104,7 +104,7 @@ vec3 rock(vec3 c, vec3 m, float sunny, float moonlit, float ao){
 vec3 show(vec3 c){ c = c / (1. + c * .30) * 1.16; return pow(max(c, 0.), vec3(1. / 2.2)); }
 float bird(vec2 p, float w, float beat){ float x = abs(p.x) / w; return (1. - smoothstep(.0, .1, abs(p.y / w - x * beat + x * x * .35) - .05 * (1. - x))) * step(x, 1.); }
 void main(){
-  vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y); float ar = res.x / res.y, tall = 1. - smoothstep(.75, 1.05, ar), eye = 1. - intro; P = px / res.y; P.y += lift * tall;   // on a phone the painting slides up, so the words don't cover Marc first
+  vec2 px = vec2(gl_FragCoord.x, res.y + spill - gl_FragCoord.y); float ar = res.x / res.y, tall = 1. - smoothstep(.75, 1.05, ar), eye = 1. - intro; P = px / res.y; P.y += lift * tall;   // on a phone the painting slides up, so the words don't cover Marc first
   dusk = smoothstep(.34, .60, day); night = smoothstep(.62, .92, day); rising = smoothstep(.66, 1., day);
   low = smoothstep(.02, .42, day); power = 1. - smoothstep(.50, .62, day); key = mix(vec3(2.05,1.90,1.72), vec3(3.0,1.42,.66), low);
   amb = four(vec3(.74,.70,.74), vec3(.74,.60,.64), vec3(.62,.44,.60), vec3(.120,.170,.315)); sunDir = normalize(mix(vec3(-.30,-.55,.78), vec3(-.80,-.10,.60), low));
@@ -153,6 +153,7 @@ void main(){
   // keep the words readable, then settle into the blue of the next section
   vec2 p = px / res; vec3 navy = vec3(.078,.137,.247); col *= 1. - mix(.30 * smoothstep(.46, .12, p.x), .34 * smoothstep(.46, .20, p.y), tall) * (1. - night);
   col = mix(col, mix(vec3(.030,.052,.112), navy, .3), night * mix(smoothstep(.50, .12, p.x) * .30, smoothstep(.46, .10, p.y) * .35, tall)); col = mix(col, navy, max(smoothstep(.0, .02, rise) * smoothstep(.90 - rise * .7, 1., p.y), smoothstep(.45, 1., rise)));
+  col = mix(col, vec3(.078,.102,.180), tall * smoothstep(.07, .0, p.y));   // on a phone, start from the colour of the status bar
   o = vec4(col + (hash(px + fract(t)) - .5) * .014, 1.);
 }`;
 
@@ -200,7 +201,7 @@ async function start(host, frag, files, progress) {
   for (const [kind, code] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) { const s = gl.createShader(kind); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(program, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); }
   gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('scene did not link'); gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(program, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(program, 'a'), 2, gl.FLOAT, false, 0, 0);
-  const u = n => gl.getUniformLocation(program, n), at = { res: u('res'), look: u('look'), t: u('t'), day: u('day'), intro: u('intro'), rise: u('rise'), lift: u('lift') };
+  const u = n => gl.getUniformLocation(program, n), at = { res: u('res'), look: u('look'), t: u('t'), day: u('day'), intro: u('intro'), rise: u('rise'), lift: u('lift'), spill: u('spill') };
   const images = await Promise.all(Object.values(files).map(f => load(`assets/${f}.webp`)));
   Object.keys(files).forEach((name, i) => {
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -216,7 +217,7 @@ async function start(host, frag, files, progress) {
     const scale = Math.max(Math.min(1, dpr), sharp * trim);
     const w = Math.round(cw * scale), h = Math.round(ch * scale); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     const p = progress(host); day = day === null || calm ? p.day : day + (p.day - day) * Math.min(1, dt * .006); const k = Math.min(1, dt * .0035); look.x += (pointer.x - look.x) * k; look.y += (pointer.y - look.y) * k;
-    const drift = now * .00025; gl.uniform2f(at.res, w, h); gl.uniform2f(at.look, calm ? 0 : look.x + .22 * Math.sin(drift), calm ? 0 : look.y * .8 + .18 * Math.sin(drift * 1.3));
+    const drift = now * .00025; const spill = Math.round((parseFloat(getComputedStyle(host).getPropertyValue('--spill')) || 0) * scale); gl.uniform1f(at.spill, spill); gl.uniform2f(at.res, w, h - spill); gl.uniform2f(at.look, calm ? 0 : look.x + .22 * Math.sin(drift), calm ? 0 : look.y * .8 + .18 * Math.sin(drift * 1.3));
     gl.uniform1f(at.t, calm ? 40 : (now / 1000 + 36) % 3600); gl.uniform1f(at.day, day); gl.uniform1f(at.rise, p.rise || 0); gl.uniform1f(at.lift, p.lift || 0); gl.uniform1f(at.intro, calm ? 1 : 1 - (1 - Math.min(1, (now - born) / 3200)) ** 3);
     gl.drawArrays(gl.TRIANGLES, 0, 3); host.classList.add('live'); if (!calm) wake();
   };
@@ -227,7 +228,7 @@ async function start(host, frag, files, progress) {
 }
 
 const pinned = host => -host.getBoundingClientRect().top / innerHeight;
-scene(document.querySelector('.canyon'), canyon, { ridge: 'ridge', ridgeMap: 'ridge-map', domes: 'domes', domesMap: 'domes-map', left: 'wall-left', leftMap: 'wall-left-map', right: 'wall-right', rightMap: 'wall-right-map', far: 'far', clouds: 'clouds' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - Math.min(1, Math.max(0, (v - .04) / 1.32)), lift: .36 * Math.min(1, Math.max(0, v - 1)) ** 1.5, rise: ease(1.07, .20, host.getBoundingClientRect().bottom / innerHeight) }; });
+scene(document.querySelector('.canyon'), canyon, { ridge: 'ridge', ridgeMap: 'ridge-map', domes: 'domes', domesMap: 'domes-map', left: 'wall-left', leftMap: 'wall-left-map', right: 'wall-right', rightMap: 'wall-right-map', far: 'far', clouds: 'clouds' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - Math.min(1, Math.max(0, (v - .04) / 1.32)), lift: .23 * Math.min(1, Math.max(0, v - 1)) ** 1.5, rise: ease(1.07, .20, host.getBoundingClientRect().bottom / innerHeight) }; });
 scene(document.querySelector('#talk'), stage, { man: 'speaker', clouds: 'clouds' }, host => ({ day: ease(-.55, .05, pinned(host)) }));
 const stacked = host => ({ day: +(host.querySelector('.view').offsetWidth > innerWidth * .8) });
 scene(document.querySelector('#localthings'), laundry, { room: 'laundry', drum: 'laundry-drum' }, stacked);

@@ -4,7 +4,7 @@
 
 :root { --ink: #1d2b3f; --night: #14233f; --gutter: max(5vw, 20px); }
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--night); }
+html { background: #141a2e; }
 body { font: 20px/1.55 "Atkinson Next", "Trebuchet MS", sans-serif; color: var(--ink); overflow-x: clip; }
 a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 a:hover { text-decoration-thickness: 4px; }
@@ -93,6 +93,9 @@ article a { color: #ffd591; font-weight: 650; }
   /* the words get solid ground of their own: the climb starts underneath */
   .climb { background: var(--night); } #fun, :is(html:not(.gl) .climb, .climb.still) #fun { color: #fff; min-height: 0; padding-block: 4svh 12svh; } #hello { margin-top: 115svh; }
   .climb .view { grid-row: 2; }
+  /* the pinned scenes run on behind the browser's bars. Safari paints its bars a flat colour if a pinned element is the size of the screen, but leaves taller ones alone.
+     The extra height is --spill; scene.js still composes the picture for the screen */
+  .canyon, .climb { --spill: 150px; } .canyon .view, .climb .view { height: calc(100vh + var(--spill)); height: calc(100lvh + var(--spill)); top: -60px; }
   :is(html:not(.gl) .climb, .climb.still) #hello { background: linear-gradient(transparent 36svh, #ecd59e 58svh); }
 }
 @media (max-width: 860px) and (max-height: 720px) { header h1 { font-size: 37px; } header .over p { font-size: 18px; margin-top: .6em; } }
