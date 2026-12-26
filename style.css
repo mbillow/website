@@ -1,60 +1,98 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+@font-face { font-family: "Hepta Slab"; src: url(assets/hepta-slab.woff2) format("woff2"); font-weight: 1 900; font-display: swap; }
+@font-face { font-family: "Atkinson Next"; src: url(assets/atkinson-next.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Yellowtail"; src: url(assets/yellowtail.woff2) format("woff2"); font-display: swap; }
 
-html,
-body {
-    height: 100%;
-    font-family: "DM Sans", sans-serif;
-    font-optical-sizing: auto;
-    font-style: normal;
-}
+:root { --ink: #1d2b3f; --night: #14233f; --gutter: max(5vw, 20px); }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--night); }
+body { font: 20px/1.55 "Atkinson Next", "Trebuchet MS", sans-serif; color: var(--ink); overflow-x: clip; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a:hover { text-decoration-thickness: 4px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+h1, h2, h3 { font-family: "Hepta Slab", Rockwell, serif; letter-spacing: -.012em; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(44px, 5.6vw, 104px); font-weight: 750; }
+h2 { font-size: clamp(34px, 4.1vw, 72px); font-weight: 700; }
+h3 { font-size: clamp(23px, 1.9vw, 32px); font-weight: 650; line-height: 1.2; }
+p { margin-top: 1em; text-wrap: pretty; }
+blockquote { font: 600 clamp(23px, 2.1vw, 36px)/1.35 "Hepta Slab", Rockwell, serif; text-wrap: balance; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 28px; font-weight: 700; }
 
-.background {
-    background-image: url('background.jpg');
-    background-size: cover;
-    background-position: center;
-    position: relative;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-}
+/* the painted scenes wait on plain colour, then fade in. A still picture stands in only where a scene can't run: html has no .gl, or the scene has .still */
+.view { height: 100vh; height: 100lvh; }
+.view canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; }
+.live canvas { opacity: 1; }
 
-.content {
-    text-align: center;
-    color: white;
-    margin-bottom: 3rem;
-    text-shadow: #000 1px 0 10px;
-}
+/* the scene shares the grid with its text and stays pinned until the block ends; nothing may overlap or clip the canvas */
+.canyon, .climb { display: grid; grid-template-columns: minmax(0, 1fr); }
+.canyon .view, .climb .view { grid-area: 1 / 1; position: sticky; top: 0; align-self: start; }
+.canyon .view, .climb .view { grid-row: 1 / 3; }
+.canyon header, #fun { grid-area: 1 / 1; }
+.canyon section, #hello { grid-area: 2 / 1; }
+.canyon header, .canyon section, .climb section { position: relative; }
+.canyon { color: #fff; }
+.canyon .view { background: #141a2e; }
+:is(html:not(.gl) .canyon, .canyon.still) .view { background: url(assets/canyon.webp) 66% 50% / cover; }
+.canyon section { text-shadow: 0 0 12px rgb(10 14 30 / .7); }
+.canyon .over { margin-left: var(--gutter); width: min(43vw, 860px); }
+.canyon header { height: 200vh; height: 200svh; }
+nav { display: flex; gap: 30px; padding: 24px var(--gutter); }
+nav a { font-weight: 650; text-decoration: none; padding: 8px 0; }
+nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+header .over { padding-top: 13svh; text-shadow: 0 1px 14px rgb(30 12 6 / .45); }
+header h1 { font-size: clamp(44px, 4.5vw, 92px); white-space: nowrap; }
+header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-width: 21em; font-weight: 500; }
+/* the aside in the opening line, in a sign painter's script */
+.wink { font: 1.38em/.8 "Yellowtail", cursive; color: #ffd591; white-space: nowrap; word-spacing: .16em; margin-right: .06em; }
+.climb { color: var(--ink); }
+.climb .view { background: var(--night); }
+:is(html:not(.gl) .climb, .climb.still) .view { background: url(assets/still.webp) 0 50% / cover; }
+.climb .over { margin-left: 42vw; width: min(50vw, 760px); padding-right: 2vw; }
+#fun { min-height: 175svh; padding-top: 17svh; } #fun p { max-width: 27em; }
+#fun { color: #fff; } :is(html:not(.gl) .climb, .climb.still) #fun { color: var(--ink); }
+#hello { transition: color .9s; } .gl .climb:not(.live, .still) #hello { color: #fff; } .gl .climb:not(.live, .still) small { opacity: 0; }
+#hello { min-height: 100svh; padding-block: 24svh 16svh; position: relative; }
+#hello small { position: absolute; bottom: 1.5rem; font-size: 13px; color: #715b2c; }
+
+#living { min-height: 100svh; padding-block: 14svh 16svh; }
+#living.over { width: min(33vw, 660px); }
+#living p { max-width: 33em; } #living h2 { white-space: nowrap; }
+
+#talk { position: relative; min-height: max(100svh, 720px); background: var(--night); color: #fff; padding: 15svh var(--gutter) 24svh 50vw; }
+#talk .view { position: absolute; inset: 0; height: auto; background: 0 100% / auto 94% no-repeat; }
+:is(html:not(.gl) #talk, #talk.still) .view { background-image: url(assets/speaker.webp); }
+#talk .over { position: relative; }
+#talk h2, #fun h2 { font-size: clamp(31px, 3.2vw, 58px); } #talk h2 { margin-bottom: .7em; } #talk p { max-width: 32em; } #talk blockquote { color: #ffd591; }
+#talk blockquote { font-size: clamp(1.3rem, 1.85vw, 2rem); text-wrap: pretty; } #talk p + blockquote { margin-top: 1.3em; }
+
+#projects { background: var(--night); color: #fff; padding: 18svh 0 4svh; }
+#projects > h2 { max-width: 15em; margin: 0 var(--gutter); }
+.lead { max-width: 37em; margin: 1.4em var(--gutter) 5svh; font-size: 1.12em; }
+/* each room bleeds off the right edge and fades into the page on its other sides */
+article { display: grid; grid-template-columns: 37vw minmax(0, 1fr); align-items: center; min-height: 92svh; }
+article > div:last-child { grid-area: 1 / 1; padding-left: var(--gutter); }
+article .view { grid-area: 1 / 2; height: min(88svh, 47vw); background: 50% 50% / cover; }
+:is(html:not(.gl) article, article.still) .view { mask: linear-gradient(90deg, transparent, #000 30%), linear-gradient(transparent, #000 16%, #000 91%, transparent); mask-composite: intersect; }
+:is(html:not(.gl) #localthings, #localthings.still) .view { background-image: url(assets/laundry.webp); } :is(html:not(.gl) #chargepoint, #chargepoint.still) .view { background-image: url(assets/garage.webp); } :is(html:not(.gl) #feedernet, #feedernet.still) .view { background-image: url(assets/kitchen.webp); }
+article h3 { font-size: clamp(32px, 3.3vw, 60px); font-weight: 700; line-height: 1.1; } #localthings h3 { font-size: clamp(40px, 4.6vw, 84px); }
+.gripe { font: 600 clamp(20px, 1.6vw, 28px)/1.35 "Hepta Slab", Rockwell, serif; margin-top: .7em; }
+article a { color: #ffd591; font-weight: 650; }
 
 
-h1 {
-    font-size: 4rem;
-    font-weight: 700;
-    line-height: 5rem;
+@media (max-width: 860px), (max-aspect-ratio: 1) {
+  body { font-size: 18px; }
+  nav { justify-content: space-between; gap: 12px; padding-block: 12px; font-size: 17px; }
+  :is(html:not(.gl) .canyon, .canyon.still) .view { background-image: linear-gradient(rgb(19 22 33 / .7) 25%, transparent 55%), url(assets/canyon.webp); }
+  .canyon .over, .climb .over { margin-left: 0; width: auto; padding-inline: var(--gutter); }
+  header h1 { white-space: normal; }
+  header .over { padding-top: 1svh; opacity: calc(1 - var(--gone, 0)); }
+  #living.over { width: auto; padding-top: 22svh; background: linear-gradient(transparent, rgb(20 35 63 / .93) 20svh, var(--night) 70%); }
+  #hello { padding-top: 62svh; }
+  article { grid-template-columns: minmax(0, 1fr); gap: 6px; min-height: 0; padding-bottom: 9svh; } article .view { grid-area: 1 / 1; height: min(84vw, 62svh); } article > div:last-child { grid-area: 2 / 1; padding-inline: var(--gutter); }
+  :is(html:not(.gl) article, article.still) .view { mask: linear-gradient(transparent, #000 14%, #000 91%, transparent); }
+  #talk { padding: 70svh var(--gutter) 10svh; } #talk .view { background-size: auto 56svh; background-position: 50% 0; } #projects { padding-top: 12svh; }
+  /* the words get solid ground of their own: the climb starts underneath */
+  .climb { background: var(--night); } #fun, :is(html:not(.gl) .climb, .climb.still) #fun { color: #fff; min-height: 0; padding-block: 4svh 12svh; } #hello { margin-top: 115svh; }
+  .climb .view { grid-row: 2; }
+  :is(html:not(.gl) .climb, .climb.still) #hello { background: linear-gradient(transparent 36svh, #ecd59e 58svh); }
 }
-
-.tagline {
-    font-size: .9rem;
-    font-weight: 300;
-    margin-bottom: 20px;
-}
-
-.social-icons {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    width: 100%;
-}
-
-.social-icon {
-    filter: invert(100%) drop-shadow(1px 0 10px #000);
-}
-
-.social-icon:hover {
-    filter: invert(100%) drop-shadow(1px 0 10px #fff);
-    transition: filter 0.3s;
-}
+@media (max-width: 860px) and (max-height: 720px) { header h1 { font-size: 37px; } header .over p { font-size: 18px; margin-top: .6em; } }
