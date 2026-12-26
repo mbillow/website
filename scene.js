@@ -171,18 +171,18 @@ void main(){
 }`;
 const laundry = room('.5', 'drum', `
   vec2 q = (f - vec2(0.5128, 0.6410)) / vec2(0.17521, 0.23362) + .5; float in_ = smoothstep(.478, .462, length(q - .5));
-  return mix(c, cel(drum, q, t * 16., vec2(8., 6.)), in_);`);
+  return mix(c, cel(drum, q, t * 28., vec2(12., 8.)), in_);`);
 const garage = room('.42', 'wire', `
   // beads of light run down the cable to the car; the map holds how far along the cable each point is
   vec2 w = texture(wire, f).rg, g = textureLod(wire, f, 3.).rg, h = textureLod(wire, f, 5.).rg; vec3 green = vec3(.22, 1., .55);
   float a = fract(w.r / max(w.g, .01) * 9. - t * .8), b = fract(g.r / max(g.g, .01) * 9. - t * .8), e = fract(h.r / max(h.g, .01) * 9. - t * .8);
   c += green * w.g * (.10 + 1.1 * exp(-pow((a - .5) * 7., 2.))) + green * g.g * .55 * exp(-pow((b - .5) * 5., 2.)) + green * h.g * .30 * (.4 + exp(-pow((e - .5) * 4., 2.)));
-  vec2 r = (f - vec2(0.2784, 0.3978)) * vec2(4., 3.), k = (f - vec2(0.4970, 0.7082)) * vec2(4., 3.); float beat = .5 + .5 * sin(t * 2.2);
+  vec2 r = (f - vec2(0.2822, 0.3541)) * vec2(4., 3.), k = (f - vec2(0.5411, 0.5593)) * vec2(4., 3.); float beat = .5 + .5 * sin(t * 2.2);
   return c + green * (exp(-dot(r, r) * 90.) * .16 * beat + exp(-dot(k, k) * 60.) * .22 * (.5 + .5 * sin(t * .8 * 6.283)));`);
 const kitchen = room('.72', 'feed', `
   // a dose drops, sits a while, then quietly goes (somebody ate it)
-  vec2 q = (f - vec2(0.6321, 0.7547)) / vec2(0.20755, 0.27673) + .5; float s = mod(t - 37.5, 10.), n = min(s * 24., 46.), in_ = smoothstep(0., .04, q.x) * smoothstep(1., .96, q.x) * smoothstep(0., .04, q.y) * smoothstep(1., .96, q.y);
-  vec3 bowl = mix(cel(feed, q, n, vec2(8., 6.)), cel(feed, q, 0., vec2(8., 6.)), smoothstep(6.5, 9., s)); vec2 l = (f - vec2(0.6321, 0.6548)) * vec2(4., 3.);
+  vec2 q = (f - vec2(0.6321, 0.7547)) / vec2(0.20755, 0.27673) + .5; float s = mod(t - 37.5, 10.), n = min(s * 24., 46.), in_ = smoothstep(0., .04, q.x) * smoothstep(1., .96, q.x) * smoothstep(.225, .245, q.y) * smoothstep(1., .96, q.y);
+  vec3 bowl = mix(cel(feed, q, n, vec2(8., 6.)), cel(feed, q, 0., vec2(8., 6.)), smoothstep(6.5, 9., s)); vec2 l = (f - vec2(0.6317, 0.6631)) * vec2(4., 3.);
   return mix(c, bowl, in_) + vec3(.6,.85,1.) * exp(-dot(l, l) * 900.) * .5 * step(s, 2.2) * (.5 + .5 * sin(s * 14.));`);
 
 const pointer = { x: 0, y: 0 };
