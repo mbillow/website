@@ -21,19 +21,25 @@ blockquote { font: 600 clamp(23px, 2.1vw, 36px)/1.35 "Hepta Slab", Rockwell, ser
 .view canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; }
 .live canvas { opacity: 1; }
 
-/* clip, not hidden: the pinned scene must stop where this block ends */
-.climb { overflow: clip; }
-.climb .view { position: sticky; top: 0; margin-bottom: -100vh; margin-bottom: -100lvh; }
-.climb header, .climb section { position: relative; }
-.climb header { height: 190vh; height: 190svh; }
-nav { display: flex; justify-content: flex-end; gap: 30px; padding: 24px var(--gutter); }
+/* clip, not hidden: a pinned scene must stop where its block ends */
+.canyon, .climb { overflow: clip; }
+.canyon .view, .climb .view { position: sticky; top: 0; margin-bottom: -100vh; margin-bottom: -100lvh; }
+.canyon header, .canyon section, .climb section { position: relative; }
+.canyon { color: #fff; }
+.canyon .view { background: linear-gradient(90deg, rgb(19 22 33 / .85), transparent 60%), url(assets/canyon.webp) 50% 42% / cover; }
+.canyon .over { margin-left: var(--gutter); width: min(43vw, 860px); }
+.canyon header { height: 125vh; height: 125svh; }
+nav { display: flex; gap: 30px; padding: 24px var(--gutter); }
 nav a { font-weight: 650; text-decoration: none; padding: 8px 0; }
 nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
-.climb .over { margin-left: 42vw; width: min(50vw, 1000px); padding-right: 2vw; }
-header .over { padding-top: 7svh; opacity: calc(1 - var(--gone, 0)); }
-header h1 { font-size: clamp(44px, 4.9vw, 96px); }
-header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-width: 24em; font-weight: 500; }
-#living { min-height: 100svh; padding-block: 14svh 16svh; color: #fff; }
+header .over { padding-top: 17svh; }
+header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-width: 21em; font-weight: 500; }
+.climb { color: #fff; }
+.climb .over { margin-left: 42vw; width: min(50vw, 760px); padding-right: 2vw; }
+#hello { margin-top: 115svh; min-height: 100svh; padding-block: 24svh 16svh; }
+
+#living { min-height: 100svh; padding-block: 14svh 16svh; }
+#living { width: min(40vw, 720px); }
 #living p { max-width: 33em; }
 #living blockquote { margin-top: 1em; color: #ffd591; }
 
@@ -52,19 +58,18 @@ article.big { padding-top: 9svh; } .big h3 { font-size: clamp(30px, 3.1vw, 54px)
 #fun { background: var(--stone); padding: 10svh 0 20svh; display: grid; grid-template-columns: 5fr 7fr; gap: 5vw; align-items: end; padding-right: var(--gutter); }
 #fun img { display: block; width: 100%; height: auto; } #fun p { max-width: 32em; }
 
-.canyon { position: relative; color: #fff; }
-.canyon .view { background-image: url(assets/canyon.webp); background-position: 50% 42%; height: max(100vh, 640px); height: max(100svh, 640px); }
-.canyon .over { position: absolute; left: var(--gutter); bottom: 12svh; width: min(34vw, 560px); }
+small { font-size: 14px; opacity: .72; }
 
 @media (max-width: 860px), (max-aspect-ratio: 1) {
   body { font-size: 18px; }
   nav { justify-content: space-between; gap: 12px; padding-block: 12px; font-size: 17px; }
-  .climb .over { margin-left: 0; width: auto; padding-inline: var(--gutter); }
-  .climb header { height: 200svh; }
-  header .over { position: absolute; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 9svh; pointer-events: none; }
-  #living { padding-top: 58svh; }
+  .canyon .view { background-image: linear-gradient(0deg, rgb(19 22 33 / .95) 35%, transparent 65%), url(assets/canyon.webp); }
+  .canyon .over, .climb .over { margin-left: 0; width: auto; padding-inline: var(--gutter); }
+  .canyon header { height: 150svh; }
+  header .over { position: absolute; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 9svh; pointer-events: none; opacity: calc(1 - var(--gone, 0)); }
+  #living { width: auto; padding-top: 58svh; }
+  #hello { padding-top: 62svh; }
   article, #fun { grid-template-columns: 1fr; gap: 18px; }
   #talk { padding: 60svh var(--gutter) 10svh; } #talk .view { background-size: auto 56svh; background-position: 50% 0; } #projects { padding-top: 12svh; } #projects > h2 { margin-bottom: 5svh; }
   #fun { padding: 6svh 0 14svh; gap: 30px; } #fun > div { padding-inline: var(--gutter); }
-  .canyon .over { width: auto; right: var(--gutter); bottom: 7svh; }
 }

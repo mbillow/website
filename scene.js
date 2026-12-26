@@ -1,4 +1,4 @@
-// Three painted scenes, each one full-screen shader: the climb (gold, dusk, night), the stage (house lights to spotlights) and the canyon (first light).
+// Three painted scenes, each one full-screen shader: the canyon (first light), the stage (house lights to spotlights) and the climb (gold, dusk, night).
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const vert = `#version 300 es
 in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
@@ -46,7 +46,7 @@ void main(){
   vec3 col = mix(sky, g, m.b); col += near * m.b * three(vec3(.10,.06,.0), vec3(.10,.03,.0), vec3(0.));
   for (int i = 0; i < 6; i++) { float k = float(i), slot = k > 2. ? k - 2. : -k, life = fract(t * .0105 + .32), w = .0052 + .0016 * hash(vec2(k, 2.)); vec2 at = vec2(-.75 + life * 1.6 + slot * .019, .135 + .03 * sin(life * 9.) - .009 * abs(slot) + .003 * sin(t * .7 + k)); float beat = .35 + .75 * sin(t * (5.4 + hash(vec2(k, 5.))) + k * 2.) * smoothstep(-.5, .5, sin(t * .5 + k * .6)); col = mix(col, three(vec3(.20,.24,.32), vec3(.20,.14,.24), vec3(0.)), bird(vec2(az, el) - at, w, beat) * (1. - night_) * .85); }
   // wall and climber
-  float H = res.y * mix(1.16, .80, tall) * (1. + eye * .07), W = H * 2. / 3.; vec2 f = px - vec2(mix(-.02, -.13, tall) * W + max(0., res.x / res.y - 1.9) * res.y * .12, mix(-.128, -.125, tall) * H + rise * res.y * .035);
+  float H = res.y * 1.16 * (1. + eye * .07), W = H * 2. / 3.; vec2 f = px - vec2(mix(-.02, -.13, tall) * W + max(0., res.x / res.y - 1.9) * res.y * .12, -.128 * H + rise * res.y * .035);
   f -= look * vec2(-.013, -.008) * res.y; f /= vec2(W, H); vec2 fq = vec2(f.x, f.y); if (fq.x < 0.) fq.x = -fq.x * .5; if (fq.y < 0.) fq.y = -fq.y * .5;
   vec4 a = texture(wall, vec2(min(fq.x, .998), min(fq.y, .998))); a.a *= step(f.x, .99);
   float lum = dot(a.rgb, vec3(.33)), side = smoothstep(.0, .34, f.x);
@@ -58,8 +58,7 @@ void main(){
   for (int i = 0; i < 9; i++) { float k = float(i), l = fract(t / 6.5 + k * .012), n = hash(vec2(k, 9.)); vec2 at = vec2(.335 + (n - .35) * .13 * l + .02 * sin(l * 5. + k), .20 + l * l * .16 + (hash(vec2(k, 4.)) - .6) * .05 * l); float d = distance(f * vec2(1., 1.5), at * vec2(1., 1.5)); col = mix(col, three(vec3(1.,.96,.9), vec3(1.,.8,.72), vec3(.55,.66,.85)), exp(-d * d / (.00001 + l * .00035)) * smoothstep(.75, .1, l) * .30); }
   // fireflies
   for (int i = 0; i < 12; i++) { float k = float(i); vec2 at = vec2(.40 + .6 * hash(vec2(k, 1.)), .72 + .25 * hash(vec2(k, 2.))) + .02 * vec2(sin(t * .31 + k * 4.), cos(t * .43 + k * 2.)); vec2 d = (px / res - at) * vec2(res.x / res.y, 1.); col += night_ * vec3(.95,.86,.42) * exp(-dot(d, d) / .000012) * pow(max(0., sin(t * .9 + k * 2.3)), 3.); }
-  vec3 mist = three(vec3(.985,.86,.70), vec3(.78,.50,.50), vec3(.078,.137,.247)); col = mix(col, mist, tall * smoothstep(.40, .66, px.y / res.y + .03 * (textureLod(clouds, vec2(px.x / res.x * .3 + t * .004, .3), 3.).b - .5)));
-  col = mix(col, three(vec3(.80,.87,.84), vec3(.33,.33,.54), vec3(.04,.08,.18)), tall * smoothstep(.13, .035, px.y / res.y) * .82);
+  vec3 mist = vec3(.078,.137,.247); col = mix(col, mist, tall * night_ * smoothstep(.40, .66, px.y / res.y + .03 * (textureLod(clouds, vec2(px.x / res.x * .3 + t * .004, .3), 3.).b - .5)));
   col = mix(col, vec3(.078,.137,.247), night_ * smoothstep(.80, 1., px.y / res.y));
   o = vec4(col + (hash(px + fract(t)) - .5) * .018, 1.);
 }`;
@@ -93,17 +92,17 @@ const canyon = common + `
 uniform sampler2D paint, map;
 void main(){
   vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y); float tall = step(res.x, res.y);
-  vec2 uv = cover(px, vec2(2000., 1344.), vec2(.507, mix(.42, .0, tall)), 1.07), q = uv; vec3 m;
+  vec2 uv = cover(px, vec2(2000., 1344.), vec2(mix(.04, .507, tall), mix(.42, .0, tall)), mix(1.22, 1.07, tall) + (1. - intro) * .05), q = uv; vec3 m;
   for (int i = 0; i < 4; i++) { m = texture(map, q).rgb; q = uv + look * vec2(.017, .011) * (m.r - .45) + vec2(0., (1. - day) * .035 * (m.r - .45)); }
   q += m.g * vec2(sin(t * 1.3 + q.x * 60. + q.y * 25.) + .5 * sin(t * 2.7 + q.y * 90.), .4 * sin(t * 1.7 + q.x * 80.)) * .0011;
   m = texture(map, q).rgb; vec3 c = texture(paint, q).rgb;
-  // first light sweeps in from the right, over the high rock first
-  float sweep = q.x * .75 + (1. - q.y) * .35 + m.b * .22, lit = smoothstep(0., .34, sweep - mix(1.35, -.28, day));
+  // first light sweeps in from the right as the page opens, over the high rock first, and leaves before the talk
+  float sweep = q.x * .75 + (1. - q.y) * .35 + m.b * .22, lit = smoothstep(0., .34, sweep - mix(1.35, -.28, day * intro));
   float gust = .5 + .5 * sin(q.x * 5. - t * .11 + sin(q.y * 4. + t * .07) * 1.4);
   vec3 cold = c * vec3(.30,.40,.66) + vec3(.012,.022,.05); vec3 warm = c * mix(vec3(.90,.88,.96), vec3(1.16,1.02,.86), m.b) * mix(1., mix(.80, 1.06, gust), .7);
   vec3 col = mix(cold, warm, lit); 
   for (int i = 0; i < 16; i++) { float k = float(i), l = fract(t * (.018 + .012 * hash(vec2(k, 3.))) + hash(vec2(k, 1.))); vec2 at = vec2(hash(vec2(k, 2.)) + .10 * l + .012 * sin(t * .5 + k), 1. - l * .9); vec2 d = (px / res - at) * vec2(res.x / res.y, 1.) + look * .02; col += lit * vec3(1.,.80,.50) * exp(-dot(d, d) / (.000004 + .000012 * hash(vec2(k, 6.)))) * sin(l * 3.14) * .42; }
-  float x = px.x / res.x, y = px.y / res.y; float dark = mix(smoothstep(.50, .04, x) * .74, smoothstep(.44, .72, y) * .93, tall); col = mix(col, vec3(.075,.085,.13), dark);
+  float x = px.x / res.x, y = px.y / res.y; float dark = mix(smoothstep(.58, .12, x) * .80, max(smoothstep(.44, .72, y) * .93, smoothstep(.14, .02, y) * .6), tall); col = mix(col, vec3(.075,.085,.13), dark); col = mix(col, vec3(.078,.137,.247), (1. - day) * smoothstep(.70, 1., y));
   o = vec4(col + (hash(px + fract(t)) - .5) * .018, 1.);
 }`;
 
@@ -142,6 +141,7 @@ async function scene(host, frag, files, progress) {
   canvas.addEventListener('webglcontextlost', () => { host.classList.remove('live'); on = false; });
 }
 
-scene(document.querySelector('.climb'), climb, { gold: 'land-gold', dusk: 'land-dusk', night: 'land-night', map: 'land-map', clouds: 'clouds', wall: 'climb' }, host => { const v = -host.getBoundingClientRect().top / innerHeight; host.style.setProperty('--gone', ease(.22, .62, v)); return { day: ease(.08, 1.25, v), rise: Math.min(2, Math.max(0, v)) }; });
-scene(document.querySelector('#talk'), stage, { man: 'speaker', clouds: 'clouds' }, host => ({ day: ease(.45, 1.05, 1 - host.getBoundingClientRect().top / innerHeight) }));
-scene(document.querySelector('.canyon'), canyon, { paint: 'canyon', map: 'canyon-map' }, host => ({ day: ease(.35, .98, 1 - host.getBoundingClientRect().top / innerHeight) }));
+const pinned = host => -host.getBoundingClientRect().top / innerHeight;
+scene(document.querySelector('.canyon'), canyon, { paint: 'canyon', map: 'canyon-map' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - .8 * ease(.75, 1.5, v) }; });
+scene(document.querySelector('#talk'), stage, { man: 'speaker', clouds: 'clouds' }, host => ({ day: ease(-.55, .05, pinned(host)) }));
+scene(document.querySelector('.climb'), climb, { gold: 'land-gold', dusk: 'land-dusk', night: 'land-night', map: 'land-map', clouds: 'clouds', wall: 'climb' }, host => { const v = pinned(host); return { day: ease(.05, 1.05, v), rise: Math.min(2, Math.max(0, v)) }; });
