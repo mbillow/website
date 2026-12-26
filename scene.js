@@ -155,7 +155,7 @@ void main(){
   o = vec4(col + (hash(px + fract(t)) - .5) * .014, 1.);
 }`;
 
-const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const load = src => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
 const ease = (a, b, x) => { const v = Math.min(1, Math.max(0, (x - a) / (b - a))); return v * v * (3 - 2 * v); };
 // The project rooms: a rendered still, one thing in it that moves, and edges that melt into the page.
 const room = (focus, samplers, motion) => common + `
@@ -203,8 +203,8 @@ async function start(host, frag, files, progress) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, data ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, loop ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE); gl.uniform1i(u(name), i);
   });
   let on = false, id = 0, born = 0, last = 0, trim = 1, slow = 0, day = null; const look = { x: 0, y: 0 };
-  const draw = now => {
-    id = 0; if (!on || document.hidden) return; const calm = still.matches; born ||= now; const dt = Math.min(100, now - last); last = now;
+  const draw = (now, ahead) => {
+    id = 0; if (ahead !== true && (!on || document.hidden)) return; const calm = still.matches; born ||= now; const dt = Math.min(100, now - last); last = now;
     const cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = devicePixelRatio || 1, sharp = Math.min(dpr, 2, Math.max(1, Math.sqrt(8e6 / (cw * ch))));
     // soften a little only if the device is truly struggling (under 20 frames a second), never below one pixel per CSS pixel
     if (!calm && now - born > 3000 && trim > .6) { slow = dt > 50 ? slow + 1 : 0; if (slow > 40) { trim *= .8; slow = 0; } }
@@ -216,6 +216,7 @@ async function start(host, frag, files, progress) {
     gl.drawArrays(gl.TRIANGLES, 0, 3); host.classList.add('live'); if (!calm) wake();
   };
   const wake = () => { if (!id) id = requestAnimationFrame(draw); };
+  draw(performance.now(), true); born = 0;   // the first frame is ready before anyone scrolls to it
   new IntersectionObserver(([e]) => { on = e.isIntersecting; wake(); }).observe(canvas);
   for (const e of ['scroll', 'resize']) addEventListener(e, wake, { passive: true }); document.addEventListener('visibilitychange', wake); still.addEventListener('change', wake);
   canvas.addEventListener('webglcontextlost', () => { host.classList.remove('live', 'soon'); on = false; });

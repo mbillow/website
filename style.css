@@ -71,7 +71,8 @@ article > div:last-child { grid-area: 1 / 1; padding-left: var(--gutter); }
 article .view { grid-area: 1 / 2; height: min(88svh, 47vw); background-position: 50% 50%; }
 article:not(.soon) .view { mask: linear-gradient(90deg, transparent, #000 30%), linear-gradient(transparent, #000 16%, #000 91%, transparent); mask-composite: intersect; }
 article.soon .view { background: none; }
-#localthings .view { background-image: url(assets/laundry.webp); } #chargepoint .view { background-image: url(assets/garage.webp); } #feedernet .view { background-image: url(assets/kitchen.webp); }
+/* stills, only for when the moving scene can't run */
+#localthings:not(.soon) .view { background-image: url(assets/laundry.webp); } #chargepoint:not(.soon) .view { background-image: url(assets/garage.webp); } #feedernet:not(.soon) .view { background-image: url(assets/kitchen.webp); }
 article h3 { font-size: clamp(32px, 3.3vw, 60px); font-weight: 700; line-height: 1.1; } #localthings h3 { font-size: clamp(40px, 4.6vw, 84px); }
 .gripe { font: 600 clamp(20px, 1.6vw, 28px)/1.35 "Hepta Slab", Rockwell, serif; margin-top: .7em; }
 article a { color: #ffd591; font-weight: 650; }
