@@ -89,24 +89,78 @@ void main(){
 }`;
 
 const canyon = common + `
-uniform sampler2D paint, map;
+uniform sampler2D ridge, ridgeMap, domes, domesMap, left, leftMap, right, rightMap, far, clouds;
+vec3 four(vec3 a, vec3 b, vec3 c, vec3 d){ return day < .34 ? mix(a, b, smoothstep(0., .34, day)) : day < .62 ? mix(b, c, smoothstep(.34, .62, day)) : mix(c, d, smoothstep(.62, 1., day)); }
+float four(float a, float b, float c, float d){ return four(vec3(a), vec3(b), vec3(c), vec3(d)).x; }
+float dusk, night, rising, power, low; vec3 key, amb, sunDir, fire; vec2 P, F;
+// each map holds two pictures: surface direction + how much to undo the photo's own light, then nearness + masks
+vec3 facing(sampler2D m, vec2 q){ return texture(m, vec2(q.x, clamp(q.y, .002, .998) * .5)).rgb; }
+vec3 about(sampler2D m, vec2 q){ return texture(m, vec2(q.x, clamp(q.y, .002, .998) * .5 + .5)).rgb; }
+vec4 at(sampler2D s, vec2 q, vec2 size){ vec4 c = textureGrad(s, clamp(q, .0005, .9995), vec2(.7 / (size.x * res.y), 0.), vec2(0., .7 / (size.y * res.y))); c.rgb = pow(c.rgb, vec3(2.2)); c.a *= step(0., q.x) * step(q.x, 1.) * step(0., q.y); return c; }
+// the opposite wall's shadow: it climbs the rock as the sun drops
+float sunAt(float lag){ float rough = texture(clouds, P * vec2(.55, .22) + .2).b + .5 * texture(clouds, P * vec2(1.9, .6)).b - .72, line = mix(1.62, -.30, smoothstep(.12, .56, day - lag)); return smoothstep(.05, -.05, P.y - line + (1.1 - P.x) * .42 + rough * .24) * power; }
+vec3 rock(vec3 c, vec3 m, float sunny, float moonlit, float ao){
+  vec3 n = vec3(m.xy * 2. - 1., 0.); n.z = sqrt(max(.05, 1. - dot(n.xy, n.xy))); vec3 bare = c * min(m.b * 3., 1.75);
+  float relief = clamp(dot(n, sunDir) / sunDir.z, .12, 2.1);
+  vec3 lit = bare * amb * (.62 - .55 * n.y) * ao; lit = mix(lit, c * key * relief, sunny);
+  float moony = max(0., dot(n, normalize(vec3(-.50, -.62, .42)))); lit += bare * vec3(.30,.44,.78) * moony * moony * rising * moonlit;
+  vec2 d = F - P; float r = length(d); lit += bare * fire * max(0., dot(n, normalize(vec3(d, .16))) * .85 + .15) * exp(-r * 3.4) / (.10 + r * 2.);
+  return lit;
+}
+vec3 show(vec3 c){ c = c / (1. + c * .30) * 1.16; return pow(max(c, 0.), vec3(1. / 2.2)); }
+float bird(vec2 p, float w, float beat){ float x = abs(p.x) / w; return (1. - smoothstep(.0, .1, abs(p.y / w - x * beat + x * x * .35) - .05 * (1. - x))) * step(x, 1.); }
 void main(){
-  vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y); float tall = step(res.x, res.y);
-  vec2 uv = cover(px, vec2(2000., 1344.), vec2(mix(.04, .507, tall), mix(.42, .0, tall)), mix(1.22, 1.07, tall) + (1. - intro) * .05), q = uv; vec3 m;
-  for (int i = 0; i < 4; i++) { m = texture(map, q).rgb; q = uv + look * vec2(.017, .011) * (m.r - .45) + vec2(0., day * .045 * (m.r - .45)); }
-  q += m.g * vec2(sin(t * 1.3 + q.x * 60. + q.y * 25.) + .5 * sin(t * 2.7 + q.y * 90.), .4 * sin(t * 1.7 + q.x * 80.)) * .0011;
-  m = texture(map, q).rgb; vec3 c = textureGrad(paint, q, dFdx(uv) * .7, dFdy(uv) * .7).rgb;
-  // first light sweeps in as the page opens; scrolling sends it back up the rock, through red dusk, to moonlight
-  float sweep = q.x * .75 + (1. - q.y) * .35 + m.b * .22, night = smoothstep(.45, 1., day), line = mix(mix(1.35, -.28, intro), 1.62, smoothstep(.12, .86, day)), lit = smoothstep(0., .34, sweep - line);
-  float gust = .5 + .5 * sin(q.x * 5. - t * .11 + sin(q.y * 4. + t * .07) * 1.4);
-  vec3 shade = c * mix(mix(vec3(.30,.40,.66), vec3(.42,.36,.62), smoothstep(.1, .5, day)), vec3(.15,.23,.46), night) + vec3(.012,.022,.05);
-  shade += c * m.b * vec3(.16,.26,.46) * night * (.8 + .2 * gust);
-  vec3 sunlit = c * mix(vec3(.90,.88,.96), vec3(1.16,1.02,.86), m.b) * mix(1., mix(.80, 1.06, gust), .7), red = c * mix(vec3(.86,.62,.70), vec3(1.42,.74,.44), m.b);
-  vec3 col = mix(shade, mix(sunlit, red, smoothstep(.10, .55, day)), lit);
-  for (int i = 0; i < 16; i++) { float k = float(i), l = fract(t * (.018 + .012 * hash(vec2(k, 3.))) + hash(vec2(k, 1.))); vec2 at = vec2(hash(vec2(k, 2.)) + .10 * l + .012 * sin(t * .5 + k), 1. - l * .9); vec2 d = (px / res - at) * vec2(res.x / res.y, 1.) + look * .02; col += lit * vec3(1.,.80,.50) * exp(-dot(d, d) / (.000004 + .000012 * hash(vec2(k, 6.)))) * sin(l * 3.14) * .42; }
-  if (night > 0.) for (int i = 0; i < 14; i++) { float k = float(i); vec2 at = vec2(.34 + .64 * hash(vec2(k, 1.)), .30 + .62 * hash(vec2(k, 2.))) + .022 * vec2(sin(t * .31 + k * 4.), cos(t * .43 + k * 2.)); vec2 d = (px / res - at) * vec2(res.x / res.y, 1.); float g = dot(d, d); col += night * vec3(.98,.84,.40) * (exp(-g / .000007) + .10 * exp(-g / .0005)) * pow(max(0., sin(t * .8 + k * 2.3)), 3.); }
-  float x = px.x / res.x, y = px.y / res.y; float dark = mix(smoothstep(.58, .12, x) * .80, max(smoothstep(.44, .72, y) * .93, smoothstep(.14, .02, y) * .6), tall); col = mix(col, vec3(.075,.085,.13), dark); col = mix(col, vec3(.078,.137,.247), night * smoothstep(.62, 1., y));
-  o = vec4(col + (hash(px + fract(t)) - .5) * .018, 1.);
+  vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y); float ar = res.x / res.y, tall = 1. - smoothstep(.75, 1.05, ar), eye = 1. - intro; P = px / res.y;
+  dusk = smoothstep(.34, .60, day); night = smoothstep(.62, .92, day); rising = smoothstep(.66, 1., day);
+  low = smoothstep(.02, .42, day); power = 1. - smoothstep(.50, .62, day); key = mix(vec3(2.05,1.90,1.72), vec3(3.0,1.42,.66), low);
+  amb = four(vec3(.74,.70,.74), vec3(.74,.60,.64), vec3(.62,.44,.60), vec3(.085,.125,.250)); sunDir = normalize(mix(vec3(-.30,-.55,.78), vec3(-.80,-.10,.60), low));
+  // where everything stands, in screen heights
+  float k = mix(.00069, .00064, tall), mx = mix(max(.665 * ar, ar - .67), .50 * ar, tall), top = mix(.30, .335, tall);
+  F = vec2(mx - 456. * k, top + 772. * k); float flick = .80 + .12 * sin(t * 9.) + .10 * sin(t * 14.7 + 1.) + .08 * sin(t * 23.); fire = vec3(1.,.40,.11) * smoothstep(.66, .86, day) * flick * .95;
+  // sky
+  float horizon = mix(.435, .455, tall); vec2 s = P + look * .002; float up = horizon - s.y, h = clamp(up / .44, 0., 1.), gap = mix(.585 * ar, .68 * ar, tall);
+  vec3 zen = four(vec3(.20,.44,.72), vec3(.30,.42,.66), vec3(.17,.20,.45), vec3(.012,.026,.080)), mid = four(vec3(.46,.69,.86), vec3(.80,.72,.72), vec3(.74,.42,.55), vec3(.030,.062,.160)), foot = four(vec3(.80,.89,.92), vec3(1.,.82,.60), vec3(1.,.58,.46), vec3(.085,.150,.300));
+  vec3 col = mix(mix(foot, mid, smoothstep(0., .5, h)), zen, smoothstep(.28, 1., h));
+  float across = (s.x - gap) * .78 - (s.y - .2) * .62, cloudy = texture(clouds, vec2(s.x * .7 + s.y, across * 1.5 + .2)).b, way = exp(-pow((across - .02 + (cloudy - .5) * .10) / .09, 2.));
+  if (night > 0.) { col += night * way * (vec3(.10,.12,.19) * smoothstep(.30, .70, cloudy) + vec3(.07,.05,.06) * smoothstep(.55, .8, cloudy)) * smoothstep(.05, .5, h) * 1.2;
+    for (int i = 0; i < 2; i++) { vec2 g = s * (i == 0 ? 62. : 130.) + float(i) * 13., id = floor(g); float r = hash(id), cut = i == 0 ? .86 : mix(.88, .58, way); vec2 off = vec2(hash(id + 3.), hash(id + 7.)) * .7 + .15; col += night * step(cut, r) * smoothstep(i == 0 ? .10 : .15, 0., length(fract(g) - off)) * (.6 + .4 * sin(t * (1. + r * 2.5) + r * 90.)) * mix(vec3(1.,.88,.74), vec3(.80,.90,1.), hash(id + 5.)) * (i == 0 ? .95 : .55) * smoothstep(-.02, .25, h); }
+    float ft = fract(t / 19. + .4); vec2 dv = normalize(vec2(-3., 1.5)), rel = s - vec2(gap + .26 - ft * 3., .03 + ft * 1.5); float al = dot(rel, dv), ac = abs(rel.x * dv.y - rel.y * dv.x); col += night * step(ft, .12) * smoothstep(-.12, 0., al) * step(al, 0.) * smoothstep(.0014, 0., ac) * .8; }
+  // wisps like the ones over the escarpment that day
+  vec2 cu = vec2(s.x * .34 + s.y * .30 + t * .0016, s.y * 1.25 - s.x * .28 + .12); vec3 c = texture(clouds, cu).rgb; float cd = smoothstep(.36, 1., c.r) * smoothstep(.0, .10, up) * four(.80, .85, .85, .26);
+  col = mix(col, mix(four(vec3(.76,.85,.92), vec3(.78,.62,.62), vec3(.44,.31,.50), vec3(.05,.08,.17)), four(vec3(1.), vec3(1.,.86,.68), vec3(1.,.56,.50), vec3(.13,.19,.33)), c.g), cd);
+  // moonrise, from behind the escarpment
+  vec2 md = P - vec2(gap + mix(.10, .02, tall) * rising, mix(.40, mix(.115, .155, tall), rising)); float mr = .027, dm = length(md); vec3 moon = mix(vec3(1.,.72,.46), vec3(.97,.96,.90), smoothstep(.2, .9, rising)); float seas = smoothstep(.40, .66, textureLod(clouds, md * 4.6 + vec2(.33, .61), 2.).b);
+  col += night * moon * (exp(-dm * 13.) * .22 + exp(-dm * dm * 260.) * .16); col = mix(col, moon * (1. - .20 * seas) * (1. - .12 * dm / mr), smoothstep(mr, mr - 1.5 / res.y, dm) * smoothstep(.62, .72, day));
+  if (night < 1.) for (int i = 0; i < 3; i++) { float n = float(i), a = t * (.13 + .018 * n) + n * 2.1; vec2 b = vec2(gap - .02 + .035 * n + .10 * cos(a), .13 + .022 * n + .028 * sin(a)); col = mix(col, vec3(.13,.12,.17), bird(vec2(P.x, -P.y) - vec2(b.x, -b.y), .0092 + .0014 * n, .26 + .10 * sin(t * 1.3 + n * 3.) + .5 * smoothstep(.86, 1., sin(t * .37 + n * 2.)) * sin(t * 9.)) * (1. - night) * .85); }
+  // the escarpment across the valley
+  vec2 fs = vec2(1.20, .400) * (1. + day * .02), fq = (P + look * .003 - vec2(gap - fs.x * .56, horizon - fs.y * .66)) / fs; vec4 f = at(far, fq, fs);
+  float blue = smoothstep(.02, .16, f.b - f.r), grain = pow(clamp(dot(f.rgb, vec3(.3,.5,.2)) / .32, .3, 1.8), 2.2), glow = smoothstep(four(1.1, 1.05, -.1, -.4), four(.8, .55, -.5, -.8), fq.y * 1.25 - .1);
+  vec3 cliff = four(vec3(.095,.18,.35), vec3(.33,.22,.31), vec3(.13,.10,.25), vec3(.008,.017,.050)); cliff = mix(cliff, vec3(.92,.36,.20), glow * low * (1. - dusk) * .62) * mix(1., grain, .8), f.rgb = mix(f.rgb * (key * power * .42 + amb * .5), cliff, blue); f.rgb = mix(f.rgb, pow(foot, vec3(2.2)), four(.12, .22, .26, .10) * smoothstep(.30, .68, fq.y)); col = mix(col, show(f.rgb), f.a);
+  // the wall on the right
+  float rs = .60 * max(1., ar / 1.75) * (1. + day * .03) * mix(1., .80, tall); vec2 rz = vec2(rs), rq = (P + look * .006 - vec2(mix(mx + .125, .70 * ar, tall) + day * .012 + eye * .03, -.03 - day * .02)) / rz; vec4 a = at(right, rq, rz); vec3 m = facing(rightMap, rq);
+  a.rgb = rock(a.rgb, m, sunAt(.035) * smoothstep(-.35, .15, m.x * 2. - 1. - .1 + .5) , 1.25, 1.) ; a.rgb = mix(a.rgb, pow(mid, vec3(2.2)), .07); col = mix(col, show(a.rgb), a.a);
+  // the domes behind him, bushes moving in the wind
+  float z = 1. + day * .022 + eye * .02; vec2 ds = vec2(2000., 1344.) * k * z, dq = (P + look * .007 - vec2(mx, .62)) / ds + vec2(1014. * k, .62 - top) / (vec2(2000., 1344.) * k); vec2 q0 = dq; dq += look * vec2(.006, .004) * about(domesMap, q0).r;
+  vec3 e = about(domesMap, dq); dq += e.g * vec2(sin(t * 1.3 + P.x * 26. + P.y * 11.), .5 * sin(t * 1.7 + P.x * 19.)) * .0011; a = at(domes, dq, ds); m = facing(domesMap, dq);
+  a.rgb = rock(a.rgb, m, sunAt(0.) * mix(.30, 1., e.b), .75, mix(.72, 1., e.r)); a.rgb = mix(a.rgb, pow(mid, vec3(2.2)), (1. - e.r) * .10); col = mix(col, show(a.rgb), a.a);
+  // campfire down in the gully
+  float lamp = smoothstep(.66, .86, day); if (lamp > 0.) { vec2 d = P - F; col += lamp * vec3(1.,.46,.16) * flick * (exp(-dot(d, d) * 260.) * .34 + exp(-length(d) * 9.) * .16);
+    float y = -d.y / .034, w = (.0105 * (1. - y * .82) + .0022) * smoothstep(-.18, .1, y), sway = (texture(clouds, vec2(P.x * 3., P.y * 5. + t * .5)).b - .5) * .022 * clamp(y, 0., 1.2); float body = smoothstep(1., .35, abs(d.x + sway) / max(w, .0005)) * step(-.18, y) * smoothstep(1.15, .5, y + .35 * sin(t * 7. + d.x * 300.)); col = mix(col, mix(vec3(1.,.42,.10), vec3(1.,.88,.55), body * smoothstep(.8, .0, y)), body * lamp);
+    for (int i = 0; i < 9; i++) { float n = float(i), l = fract(t * (.10 + .05 * hash(vec2(n, 3.))) + hash(vec2(n, 1.))); vec2 b = F + vec2((hash(vec2(n, 2.)) - .5) * .03 + .035 * l * sin(t * .9 + n * 2.), -.02 - l * .22), g = P - b; col += lamp * vec3(1.,.55,.20) * exp(-dot(g, g) / .0000022) * (1. - l) * smoothstep(0., .1, l); } }
+  col = mix(col, foot * .8, texture(clouds, vec2(P.x * .4 + t * .003, P.y * .9)).b * smoothstep(.36, .52, P.y) * smoothstep(.95, .6, P.y) * dusk * .20);
+  // the overhang on the left, always in shade, warmed by light bouncing off the far side
+  float ls = mix(.445 * ar, .53, tall) * (1. + day * .05); vec2 lz = vec2(ls, ls * 800. / 420.), lq = (P + look * .013 - vec2(mix(-.02, .62 * ar - .55, tall) - day * .02 - eye * .03, mix(-.10, -.07, tall) * ls - day * .02)) / lz; a = at(left, lq, lz); a.a *= smoothstep(1., .93, lq.y); m = facing(leftMap, lq);
+  float bounce = power * mix(.55, .9, low) * (.35 + .9 * smoothstep(.35, 1., lq.x)) * max(0., .6 + (m.x * 2. - 1.)); vec3 shade = a.rgb; a.rgb = rock(a.rgb, m, 0., .22, .62) + shade * vec3(1.0,.52,.30) * bounce * .85; col = mix(col, show(a.rgb), a.a);
+  // Marc and his boulder
+  z = 1. + day * .045 + eye * .05; vec2 rds = vec2(1700., 1082.) * k * z; vec2 q = (P + look * .012 - vec2(mx, .94)) / rds + vec2(864. * k, .94 - top - 262. * k) / (vec2(1700., 1082.) * k); a = at(ridge, q, rds); m = facing(ridgeMap, q); e = about(ridgeMap, q);
+  float edge = 0.; for (int i = 1; i < 7; i++) edge += clamp(a.a - texture(ridge, clamp(q + vec2(-.0011, -.0026) * float(i), 0., 1.)).a * step(0., q.y - .0026 * float(i)), 0., 1.) / 6.;
+  vec3 own = a.rgb; m.xy = mix(m.xy, vec2(.5), e.g * .55); a.rgb = rock(a.rgb, m, sunAt(-.02) * mix(mix(.35, 1., e.b), 1., e.g), .85, 1.) ; a.rgb += (own * 1.5 + .015) * edge * (vec3(.62,.80,1.15) * rising * 1.2 + vec3(.95,.50,.40) * dusk * (1. - night) * .5); col = mix(col, show(a.rgb), a.a);
+  // dust in the light
+  for (int i = 0; i < 14; i++) { float n = float(i), l = fract(t * (.018 + .012 * hash(vec2(n, 3.))) + hash(vec2(n, 1.))); vec2 d = P - vec2((hash(vec2(n, 2.)) * .7 + .3 + .08 * l) * ar + .012 * sin(t * .5 + n), 1. - l * .7) + look * .02; col += vec3(1.,.80,.55) * exp(-dot(d, d) / (.000003 + .000008 * hash(vec2(n, 6.)))) * sin(l * 3.14) * .4 * power * (.3 + low); }
+  // keep the words readable, then settle into the blue of the next section
+  vec2 p = px / res; vec3 navy = vec3(.078,.137,.247); col *= 1. - mix(.30 * smoothstep(.46, .12, p.x), .34 * smoothstep(.46, .20, p.y), tall) * (1. - night);
+  col = mix(col, mix(vec3(.030,.052,.112), navy, .3), night * mix(smoothstep(.50, .12, p.x) * .42, smoothstep(.46, .68, p.y) * .88, tall)); col = mix(col, navy, night * smoothstep(.86, 1., p.y));
+  o = vec4(col + (hash(px + fract(t)) - .5) * .014, 1.);
 }`;
 
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -125,7 +179,7 @@ async function start(host, frag, files, progress) {
   const images = await Promise.all(Object.values(files).map(f => load(`assets/${f}.webp`)));
   Object.keys(files).forEach((name, i) => {
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, images[i]); const loop = name === 'clouds', data = name === 'map'; if (!data) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, images[i]); const loop = name === 'clouds', data = /map$/i.test(name); if (!data) gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, data ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, loop ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE); gl.uniform1i(u(name), i);
   });
   let on = false, id = 0, born = 0, last = 0, trim = 1, slow = 0, day = null; const look = { x: 0, y: 0 };
@@ -148,6 +202,6 @@ async function start(host, frag, files, progress) {
 }
 
 const pinned = host => -host.getBoundingClientRect().top / innerHeight;
-scene(document.querySelector('.canyon'), canyon, { paint: 'canyon', map: 'canyon-map' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: ease(.04, 1.5, v) }; });
+scene(document.querySelector('.canyon'), canyon, { ridge: 'ridge', ridgeMap: 'ridge-map', domes: 'domes', domesMap: 'domes-map', left: 'wall-left', leftMap: 'wall-left-map', right: 'wall-right', rightMap: 'wall-right-map', far: 'far', clouds: 'clouds' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: Math.min(1, Math.max(0, (v - .04) / 1.55)) }; });
 scene(document.querySelector('#talk'), stage, { man: 'speaker', clouds: 'clouds' }, host => ({ day: ease(-.55, .05, pinned(host)) }));
 scene(document.querySelector('.climb'), climb, { gold: 'land-gold', dusk: 'land-dusk', night: 'land-night', map: 'land-map', clouds: 'clouds', wall: 'climb' }, host => { const v = pinned(host); return { day: ease(.05, 1.05, v), rise: Math.min(2, Math.max(0, v)) }; });

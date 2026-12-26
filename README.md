@@ -5,10 +5,10 @@ A static site with no build step and no dependencies. Serve the folder and open 
     python3 -m http.server
 
 - `index.html`, `style.css`: the page.
-- `scene.js`: the three moving paintings, each one WebGL2 fragment shader. The canyon gets first light as the page opens and falls to night as you scroll, the stage lights come up on the talk, and the climb goes from golden hour to night at the end.
+- `scene.js`: the three moving paintings, each one WebGL2 fragment shader. The canyon starts in full sun; as you scroll, the shadow climbs the rock, the sky turns, the moon rises and a campfire lights the gully. Then the stage lights come up on the talk, and the climb goes from golden hour to night at the end.
 - `assets/share.jpg`: the link preview, a 1200 by 630 capture of the opening.
-- `assets/`: painted layers and their data maps. In `land-map.webp`, red is nearness, green is water and blue is land. In `canyon-map.webp`, red is nearness, green is plants and blue is sunlit rock.
+- `assets/`: painted layers and their data maps. In `land-map.webp`, red is nearness, green is water and blue is land. The canyon is five cut-outs, back to front: `far`, `wall-right`, `domes`, `wall-left`, `ridge`. The `-map` files that go with them hold two pictures each. Top: red and green are the direction the surface faces, and blue is how much to undo the photo's own light. Bottom: red is nearness, green is plants (or Marc, in `ridge-map`), and blue is sunlit rock.
 
 Without WebGL2 the page shows `still.webp`, `speaker.webp` and `canyon.webp`. With reduced motion on, nothing moves by itself. The scenes draw at the screen's own resolution and soften slightly only below 20 frames a second.
 
-The climbing photo is by Jason Traylor.
+The canyon is painted from Marc's own photos of Red Rock Canyon, outside Las Vegas. The climbing photo is by Jason Traylor.
