@@ -2,7 +2,7 @@
 @font-face { font-family: "Atkinson Next"; src: url(assets/atkinson-next.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: "Yellowtail"; src: url(assets/yellowtail.woff2) format("woff2"); font-display: swap; }
 
-:root { --ink: #1d2b3f; --night: #14233f; --gutter: max(5vw, 20px); }
+:root { --ink: #1d2b3f; --night: #14233f; --gutter: max(5vw, 20px); --lane: calc(var(--gutter) / 2 + 52px); }   /* --lane: the strip on the right that words keep out of, so the route has room */
 * { box-sizing: border-box; margin: 0; }
 html { background: #141a2e; }
 body { font: 20px/1.55 "Atkinson Next", "Trebuchet MS", sans-serif; color: var(--ink); overflow-x: clip; }
@@ -36,10 +36,7 @@ blockquote { font: 600 clamp(23px, 2.1vw, 36px)/1.35 "Hepta Slab", Rockwell, ser
 .canyon .over { margin-left: var(--gutter); width: min(43vw, 860px); }
 /* how far there is to scroll before the first words; scene.js times the sunrise to end as they arrive */
 .canyon header { height: 135vh; height: 135svh; }
-header nav { display: flex; gap: 30px; padding: 24px var(--gutter); }
-header nav a { font-weight: 650; text-decoration: none; padding: 8px 0; }
-header nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
-header .over { padding-top: 13svh; text-shadow: 0 1px 14px rgb(30 12 6 / .45); }
+header .over { padding-top: calc(13svh + 80px); text-shadow: 0 1px 14px rgb(30 12 6 / .45); }
 header h1 { font-size: clamp(44px, 4.5vw, 92px); white-space: nowrap; }
 header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-width: 21em; font-weight: 500; }
 /* the aside in the opening line, in a sign painter's script */
@@ -58,7 +55,7 @@ header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-wid
 #living.over { width: min(33vw, 660px); }
 #living p { max-width: 33em; } #living h2 { white-space: nowrap; }
 
-#talk { position: relative; min-height: max(100svh, 720px); background: var(--night); color: #fff; padding: 15svh var(--gutter) 24svh 50vw; }
+#talk { position: relative; min-height: max(100svh, 720px); background: var(--night); color: #fff; padding: 15svh var(--lane) 24svh 50vw; }
 #talk .view { position: absolute; inset: 0; height: auto; background: 0 100% / auto 94% no-repeat; }
 :is(html:not(.gl) #talk, #talk.still) .view { background-image: url(assets/speaker.webp); }
 #talk .over { position: relative; }
@@ -66,8 +63,8 @@ header .over p { font-size: clamp(21px, 1.7vw, 32px); line-height: 1.42; max-wid
 #talk blockquote { font-size: clamp(1.3rem, 1.85vw, 2rem); text-wrap: pretty; } #talk p + blockquote { margin-top: 1.3em; }
 
 #projects { background: var(--night); color: #fff; padding: 18svh 0 4svh; }
-#projects > h2 { max-width: 15em; margin: 0 var(--gutter); }
-.lead { max-width: 37em; margin: 1.4em var(--gutter) 5svh; font-size: 1.12em; }
+#projects > h2 { max-width: 15em; margin: 0 var(--lane) 0 var(--gutter); }
+.lead { max-width: 37em; margin: 1.4em var(--lane) 5svh var(--gutter); font-size: 1.12em; }
 /* each room bleeds off the right edge and fades into the page on its other sides */
 article { display: grid; grid-template-columns: 37vw minmax(0, 1fr); align-items: center; min-height: 92svh; }
 article > div:last-child { grid-area: 1 / 1; padding-left: var(--gutter); }
@@ -79,7 +76,7 @@ article h3 { font-size: clamp(32px, 3.3vw, 60px); font-weight: 700; line-height:
 article a { color: #ffd591; font-weight: 650; }
 
 
-/* where you are: a climbing route in the corner, a bolt for each section and a rope that follows the scroll. Names show at the top of the page, while it moves, and on hover or focus */
+/* where you are: a climbing route in the corner, a bolt for each section and a rope that follows the scroll. Names show at the top of the page, while it moves (unless there are words behind them), and on hover or focus */
 .route { --w: 36px; position: fixed; z-index: 5; right: calc(var(--gutter) / 2 - var(--w) / 2); bottom: 24px; width: var(--w); color: #fff; font-size: 16px; line-height: 24px; transition: color .5s, translate .4s; }
 .route ol { position: relative; list-style: none; padding: 0; }
 .route ol::before, .route ol::after { content: ""; position: absolute; top: 14px; bottom: 14px; left: calc(50% - 1px); width: 2px; background: currentColor; opacity: .45; box-shadow: 0 0 0 1px rgb(20 35 63 / .5); }
@@ -91,7 +88,7 @@ article a { color: #ffd591; font-weight: 650; }
 .route li a.past::before { background: var(--rope); } .route li a[aria-current]::before { background: var(--rope); scale: 1.7; }
 .route span { position: absolute; right: calc(100% - 2px); top: 1px; padding: 1px 10px; border-radius: 6px; background: rgb(20 35 63 / .88); color: #fff; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s, background .3s; }
 .route a[aria-current] span { color: #ffd591; font-weight: 750; }
-.route.moving a[aria-current] span, .route.open span, .route:focus-within:has(:focus-visible) span { opacity: 1; }
+.route.moving:not(.busy) a[aria-current] span, .route.open span, .route:focus-within:has(:focus-visible) span { opacity: 1; }
 .route.open span { background: none; text-shadow: 0 0 10px #0a0e1e, 0 1px 3px #0a0e1e; pointer-events: auto; }
 @media (hover: hover) { .route ol:hover span { opacity: 1; pointer-events: auto; } .route li a:hover span { text-decoration: underline; text-decoration-thickness: 2px; } }
 .next { display: grid; place-items: center; height: var(--w); margin-top: 6px; border-radius: 50%; color: var(--rope); transition: background .4s, color .4s, opacity .4s, visibility .4s; }
@@ -104,17 +101,18 @@ article a { color: #ffd591; font-weight: 650; }
 @keyframes ride { to { transform: translateY(var(--far)); } }
 @media (max-width: 860px), (max-aspect-ratio: 1) {
   body { font-size: 18px; }
-  header nav { justify-content: space-between; gap: 12px; padding-block: 12px; font-size: 17px; }
   :is(html:not(.gl) .canyon, .canyon.still) .view { background-image: linear-gradient(rgb(19 22 33 / .7) 25%, transparent 55%), url(assets/canyon.webp); }
-  .canyon .over, .climb .over { margin-left: 0; width: auto; padding-inline: var(--gutter); }
+  .canyon .over, .climb .over { margin-left: 0; width: auto; padding-inline: var(--gutter) var(--lane); }
+  :root { --lane: 46px; } .canyon header .over { padding-right: var(--gutter); }
   header h1 { white-space: normal; }
-  header .over { padding-top: 1svh; opacity: calc(1 - var(--gone, 0)); }
+  header .over { padding-top: calc(1svh + 36px); opacity: calc(1 - var(--gone, 0)); }
   .route { --w: 28px; right: 0; bottom: 16px; } .route.open { translate: -12px; } .route li a::before { width: 8px; height: 8px; } .next svg { width: 13px; }
+  #living h2 { white-space: normal; }
   #living.over { width: auto; padding-top: 22svh; background: linear-gradient(transparent, rgb(20 35 63 / .93) 20svh, var(--night) 70%); }
   #hello { padding-block: 62svh 12svh; }
-  article { grid-template-columns: minmax(0, 1fr); gap: 6px; min-height: 0; padding-bottom: 9svh; } article .view { grid-area: 1 / 1; height: min(84vw, 62svh); } article > div:last-child { grid-area: 2 / 1; padding-inline: var(--gutter); }
+  article { grid-template-columns: minmax(0, 1fr); gap: 6px; min-height: 0; padding-bottom: 9svh; } article .view { grid-area: 1 / 1; height: min(84vw, 62svh); } article > div:last-child { grid-area: 2 / 1; padding-inline: var(--gutter) var(--lane); }
   :is(html:not(.gl) article, article.still) .view { mask: linear-gradient(transparent, #000 14%, #000 91%, transparent); }
-  #talk { padding: 70svh var(--gutter) 10svh; } #talk .view { background-size: auto 56svh; background-position: 50% 0; } #projects { padding-top: 12svh; }
+  #talk { padding: 70svh var(--lane) 10svh var(--gutter); } #talk .view { background-size: auto 56svh; background-position: 50% 0; } #projects { padding-top: 12svh; }
   /* the words get solid ground of their own: the climb starts underneath */
   .climb { background: var(--night); } #fun, :is(html:not(.gl) .climb, .climb.still) #fun { color: #fff; min-height: 0; padding-block: 4svh 12svh; } #hello { margin-top: 100svh; }
   .climb .view { grid-row: 2; }

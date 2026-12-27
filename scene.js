@@ -238,7 +238,7 @@ if (CSS.supports('animation-timeline: scroll(root)')) {
 
 const phone = matchMedia('(max-width: 860px), (max-aspect-ratio: 1)');
 // the route in the corner: which section you are in, how far along, and whether there is more below
-const route = document.querySelector('.route'), stops = [...route.querySelectorAll('li a')], next = route.querySelector('.next'), parts = stops.map(a => document.querySelector(a.hash)); let here = 0, rest = 0;
+const route = document.querySelector('.route'), stops = [...route.querySelectorAll('li a')], next = route.querySelector('.next'), parts = stops.map(a => document.querySelector(a.hash)), words = [...document.querySelectorAll('section :is(h2, h3, p, blockquote, small)')]; let here = 0, rest = 0;
 const track = e => {
   const y = scrollY, tall = innerHeight, end = document.documentElement.scrollHeight - tall, starts = parts.map((p, i) => i ? p.getBoundingClientRect().top + y - tall / 2 : 0);
   here = Math.max(0, starts.findLastIndex(s => y >= s)); const far = here < stops.length - 1 ? (y - starts[here]) / (starts[here + 1] - starts[here]) : 0;
@@ -246,6 +246,8 @@ const track = e => {
   stops.forEach((a, i) => { a.classList.toggle('past', i < here); if (i === here) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   next.href = stops[Math.min(here + 1, stops.length - 1)].hash;
   route.classList.toggle('open', y < tall * .12); route.classList.toggle('end', y > end - 40); route.classList.toggle('day', parts.at(-1).getBoundingClientRect().top < tall * (phone.matches ? .46 : .7));   // dark once the last scene is light behind it
+  const name = stops[here].firstElementChild.getBoundingClientRect(), room = 20;   // the name steps aside for words
+  route.classList.toggle('busy', words.some(w => { const r = w.getBoundingClientRect(); return r.right > name.left - room && r.left < name.right && r.bottom > name.top - room && r.top < name.bottom + room; }));
   if (e?.type === 'scroll') { route.classList.add('moving'); clearTimeout(rest); rest = setTimeout(() => route.classList.remove('moving'), 1400); }
 };
 track(); addEventListener('scroll', track, { passive: true }); addEventListener('resize', track); new ResizeObserver(track).observe(document.body);
