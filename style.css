@@ -104,7 +104,7 @@ article a { color: #ffd591; font-weight: 650; }
   body { font-size: 18px; }
   :is(html:not(.gl) .canyon, .canyon.still) .view { background-image: linear-gradient(rgb(19 22 33 / .7) 25%, transparent 55%), url(assets/canyon.webp); }
   .canyon .over, .climb .over { margin-left: 0; width: auto; padding-inline: var(--gutter) var(--lane); }
-  :root { --lane: 46px; } .canyon header .over { padding-right: var(--gutter); }
+  :root { --lane: 40px; } .canyon header .over { padding-right: var(--gutter); }
   header h1 { white-space: normal; }
   header .over { padding-top: calc(1svh + 36px); opacity: calc(1 - var(--gone, 0)); }
   .route { --w: 28px; right: 0; bottom: 16px; } .route.open { translate: -12px; } .route li a::before { width: 8px; height: 8px; } .next svg { width: 13px; }
