@@ -93,9 +93,8 @@ article a { color: #ffd591; font-weight: 650; }
 .route.moving:not(.busy) a[aria-current] span, .route.open span, .route:focus-within:has(:focus-visible) span { opacity: 1; }
 .route.open span { background: none; text-shadow: 0 0 10px #0a0e1e, 0 1px 3px #0a0e1e; pointer-events: auto; }
 @media (hover: hover) { .route ol:hover span { opacity: 1; pointer-events: auto; } .route li a:hover span { text-decoration: underline; text-decoration-thickness: 2px; } }
-.next { display: grid; place-items: center; height: var(--w); margin-top: 6px; border-radius: 50%; color: var(--rope); transition: background .4s, color .4s, opacity .4s, visibility .4s; }
-.route.open .next { background: #ffd591; color: var(--ink); }
-.route.end .next { opacity: 0; visibility: hidden; }
+.next { display: grid; place-items: center; height: var(--w); margin-top: 6px; border-radius: 50%; background: #ffd591; color: var(--ink); transition: opacity .4s, visibility .4s; }   /* only at the top of the page: after that, people know to scroll */
+.route:not(.open) .next { opacity: 0; visibility: hidden; }
 .next svg { width: 16px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: no-preference) { .next svg { animation: nudge 1.6s ease-in-out infinite; } }
 
