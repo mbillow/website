@@ -17,14 +17,14 @@
 <link rel="canonical" href="https://marcbillow.com/">
 <meta name="theme-color" content="#13161f">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<script>if (self.WebGL2RenderingContext) document.documentElement.classList.add('gl')</script>
+<script>document.documentElement.classList.add('routed'); if (self.WebGL2RenderingContext) document.documentElement.classList.add('gl')</script>
 <link rel="stylesheet" href="style.css">
 <link rel="preload" href="assets/ridge.webp" as="image">
-<script type="module" src="scene.js" onerror="document.documentElement.classList.remove('gl')"></script>
+<script type="module" src="scene.js" onerror="document.documentElement.classList.remove('gl', 'routed')"></script>
 </head>
 <body id="top">
 
-<nav class="route" aria-label="Where you are">
+<nav class="route open" aria-label="Where you are">
   <ol>
     <li><a href="#top"><span>Howdy</span></a></li>
     <li><a href="#living"><span>Work</span></a></li>

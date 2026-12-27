@@ -241,7 +241,7 @@ const phone = matchMedia('(max-width: 860px), (max-aspect-ratio: 1)');
 const route = document.querySelector('.route'), stops = [...route.querySelectorAll('li a')], parts = stops.map(a => document.querySelector(a.hash)); let here = 0;
 const track = () => {
   const y = scrollY, tall = innerHeight, starts = parts.map((p, i) => i ? p.getBoundingClientRect().top + y - tall / 2 : 0);
-  here = Math.max(0, starts.findLastIndex(s => y >= s)); const far = here < stops.length - 1 ? (y - starts[here]) / (starts[here + 1] - starts[here]) : 0;
+  here = Math.max(0, starts.filter(s => y >= s).length - 1); const far = here < stops.length - 1 ? (y - starts[here]) / (starts[here + 1] - starts[here]) : 0;
   route.style.setProperty('--at', Math.max(0, here + far) / (stops.length - 1));
   stops.forEach((a, i) => { a.classList.toggle('past', i < here); if (i === here) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   route.classList.toggle('open', y < tall * .12); route.classList.toggle('day', parts.at(-1).getBoundingClientRect().top < tall * (phone.matches ? .46 : .7));   // dark once the last scene is light behind it

@@ -5,8 +5,8 @@
 :root { --ink: #1d2b3f; --night: #14233f; --gutter: max(5vw, 20px); --lane: calc(var(--gutter) / 2 + 52px); }   /* --lane: the strip on the right that words keep out of, so the route has room */
 * { box-sizing: border-box; margin: 0; }
 /* the route in the corner stands in for the scroll bar; the second rule is for Safari before 18.2 */
-html { background: #141a2e; scrollbar-width: none; }
-html::-webkit-scrollbar { display: none; }
+html { background: #141a2e; } .routed { scrollbar-width: none; }
+.routed::-webkit-scrollbar { display: none; }
 body { font: 20px/1.55 "Atkinson Next", "Trebuchet MS", sans-serif; color: var(--ink); overflow-x: clip; }
 a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 a:hover { text-decoration-thickness: 4px; }
@@ -78,8 +78,9 @@ article h3 { font-size: clamp(32px, 3.3vw, 60px); font-weight: 700; line-height:
 article a { color: #ffd591; font-weight: 650; }
 
 
-/* where you are: a climbing route in the corner, a bolt for each section and a rope that follows the scroll. Names show at the top of the page and on hover or keyboard focus, never otherwise */
-.route { --w: 36px; position: fixed; z-index: 5; right: calc(var(--gutter) / 2 - var(--w) / 2); bottom: 24px; width: var(--w); color: #fff; font-size: 16px; line-height: 24px; transition: color .5s, translate .4s; }
+/* where you are: a climbing route in the corner, a bolt for each section and a rope that follows the scroll. Names show at the top of the page and on hover or keyboard focus, never otherwise. Without scene.js (no .routed on html) it stays at the foot of the first screen as a plain menu */
+.routed .route { position: fixed; }
+.route { --w: 36px; position: absolute; z-index: 5; right: calc(var(--gutter) / 2 - var(--w) / 2); bottom: 24px; width: var(--w); color: #fff; font-size: 16px; line-height: 24px; transition: color .5s, translate .4s; }
 .route ol { position: relative; list-style: none; padding: 0; }
 .route ol::before, .route ol::after { content: ""; position: absolute; top: 14px; bottom: 14px; left: calc(50% - 1px); width: 2px; background: currentColor; opacity: .45; box-shadow: 0 0 0 1px rgb(20 35 63 / .5); }
 .route ol::after { background: var(--rope); opacity: 1; transform: scaleY(var(--at, 0)); transform-origin: top; }
@@ -88,15 +89,18 @@ article a { color: #ffd591; font-weight: 650; }
 .route li a::before { content: ""; position: absolute; inset: 0; margin: auto; width: 10px; height: 10px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 1.5px rgb(20 35 63 / .6); transition: scale .3s, background .3s; }
 .route.day li a::before, .route.day ol::before, .route.day ol::after { box-shadow: none; }
 .route li a.past::before { background: var(--rope); } .route li a[aria-current]::before { background: var(--rope); scale: 1.7; }
-.route span { position: absolute; right: calc(100% - 2px); top: 1px; padding: 1px 10px; border-radius: 6px; background: rgb(20 35 63 / .88); color: #fff; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s, background .3s; }
+.route span { position: absolute; right: calc(100% - 2px); top: 0; min-width: 6.4em; padding: 0 10px; border-block: 1px solid transparent; line-height: 26px; text-align: right; border-radius: 6px; background: rgb(20 35 63 / .88) padding-box; color: #fff; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .3s, background .3s; }
 .route a[aria-current] span { color: #ffd591; font-weight: 750; }
-.route.open span, .route:focus-within:has(:focus-visible) span { opacity: 1; }
+.route.open span { opacity: 1; }
+.route:has(:focus-visible) span { opacity: 1; }   /* on its own: a browser without :has() drops the whole rule */
 .route.open span { background: none; text-shadow: 0 0 10px #0a0e1e, 0 1px 3px #0a0e1e; pointer-events: auto; }
 @media (hover: hover) { .route ol:hover span { opacity: 1; pointer-events: auto; } .route li a:hover span { text-decoration: underline; text-decoration-thickness: 2px; } }
 .next { display: grid; place-items: center; height: var(--w); margin-top: 6px; border-radius: 50%; background: #ffd591; color: var(--ink); transition: opacity .4s, visibility .4s; }   /* only at the top of the page: after that, people know to scroll */
 .route:not(.open) .next { opacity: 0; visibility: hidden; }
 .next svg { width: 16px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: no-preference) { .next svg { animation: nudge 1.6s ease-in-out infinite; } }
+/* high-contrast themes repaint backgrounds, so name the colours */
+@media (forced-colors: active) { .route ol::before, .route ol::after, .route li a::before { forced-color-adjust: none; background: LinkText; opacity: 1; box-shadow: none; } .route ol::after, .route li a.past::before, .route li a[aria-current]::before { background: Highlight; } }
 
 @keyframes nudge { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(4px); } }
 @keyframes ride { to { transform: translateY(var(--far)); } }
