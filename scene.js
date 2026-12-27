@@ -237,8 +237,12 @@ if (CSS.supports('animation-timeline: scroll(root)')) {
 }
 
 const phone = matchMedia('(max-width: 860px), (max-aspect-ratio: 1)');
+// the cue has done its job once the page moves; a click glides down through the sunrise instead of jumping past it
+const cue = document.querySelector('.cue'), hint = () => { const o = 1 - ease(.03, .18, scrollY / innerHeight); cue.style.opacity = o; cue.style.visibility = o ? '' : 'hidden'; };
+hint(); addEventListener('scroll', hint, { passive: true });
+cue.addEventListener('click', () => { if (still.matches) return; const s = document.documentElement.style; s.scrollBehavior = 'smooth'; setTimeout(() => { s.scrollBehavior = ''; }, 1000); });
 const pinned = host => -host.getBoundingClientRect().top / innerHeight;
-scene(document.querySelector('.canyon'), canyon, { ridge: 'ridge', ridgeMap: 'ridge-map', domes: 'domes', domesMap: 'domes-map', left: 'wall-left', leftMap: 'wall-left-map', right: 'wall-right', rightMap: 'wall-right-map', far: 'far', clouds: 'clouds' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - Math.min(1, Math.max(0, (v - .04) / 1.32)), lift: .23 * Math.min(1, Math.max(0, v - 1)) ** 1.5, rise: ease(1.07, .20, host.getBoundingClientRect().bottom / innerHeight) }; });
+scene(document.querySelector('.canyon'), canyon, { ridge: 'ridge', ridgeMap: 'ridge-map', domes: 'domes', domesMap: 'domes-map', left: 'wall-left', leftMap: 'wall-left-map', right: 'wall-right', rightMap: 'wall-right-map', far: 'far', clouds: 'clouds' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - Math.min(1, Math.max(0, (v - .02) / .74)), lift: .23 * Math.min(1, Math.max(0, v - .35)) ** 1.5, rise: ease(1.07, .20, host.getBoundingClientRect().bottom / innerHeight) }; });
 scene(document.querySelector('#talk'), stage, { man: 'speaker', clouds: 'clouds' }, host => ({ day: ease(-.55, .05, pinned(host)) }));
 const stacked = host => ({ day: +(host.querySelector('.view').offsetWidth > innerWidth * .8) });
 scene(document.querySelector('#localthings'), laundry, { room: 'laundry', drum: 'laundry-drum' }, stacked);
