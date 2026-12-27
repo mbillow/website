@@ -108,7 +108,8 @@ article a { color: #ffd591; font-weight: 650; }
   header h1 { white-space: normal; }
   header .over { padding-top: calc(1svh + 36px); opacity: calc(1 - var(--gone, 0)); }
   .route { --w: 28px; right: 0; bottom: 16px; } .route.open { translate: -12px; } .route li a::before { width: 8px; height: 8px; } .next svg { width: 13px; }
-  #living h2 { white-space: normal; }
+  #living h2 { white-space: normal; }   /* a jump here stops while the painting still shows all of Marc's face */
+  #living { scroll-margin-top: 20vh; scroll-margin-top: 20svh; }
   #living.over { width: auto; padding-top: 22svh; background: linear-gradient(transparent, rgb(20 35 63 / .93) 20svh, var(--night) 70%); }
   #hello { padding-block: 62svh 12svh; }
   article { grid-template-columns: minmax(0, 1fr); gap: 6px; min-height: 0; padding-bottom: 9svh; } article .view { grid-area: 1 / 1; height: min(84vw, 62svh); } article > div:last-child { grid-area: 2 / 1; padding-inline: var(--gutter) var(--lane); }
