@@ -237,10 +237,23 @@ if (CSS.supports('animation-timeline: scroll(root)')) {
 }
 
 const phone = matchMedia('(max-width: 860px), (max-aspect-ratio: 1)');
-// the cue has done its job once the page moves; a click glides down through the sunrise instead of jumping past it
-const cue = document.querySelector('.cue'), hint = () => { const o = 1 - ease(.03, .18, scrollY / innerHeight); cue.style.opacity = o; cue.style.visibility = o ? '' : 'hidden'; };
-hint(); addEventListener('scroll', hint, { passive: true });
-cue.addEventListener('click', () => { if (still.matches) return; const s = document.documentElement.style; s.scrollBehavior = 'smooth'; setTimeout(() => { s.scrollBehavior = ''; }, 1000); });
+// the route in the corner: which section you are in, how far along, and whether there is more below
+const route = document.querySelector('.route'), stops = [...route.querySelectorAll('li a')], next = route.querySelector('.next'), parts = stops.map(a => document.querySelector(a.hash)); let here = 0, rest = 0;
+const track = e => {
+  const y = scrollY, tall = innerHeight, end = document.documentElement.scrollHeight - tall, starts = parts.map((p, i) => i ? p.getBoundingClientRect().top + y - tall / 2 : 0);
+  here = Math.max(0, starts.findLastIndex(s => y >= s)); const far = here < stops.length - 1 ? (y - starts[here]) / (starts[here + 1] - starts[here]) : 0;
+  route.style.setProperty('--at', Math.max(0, here + far) / (stops.length - 1));
+  stops.forEach((a, i) => { a.classList.toggle('past', i < here); if (i === here) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  next.href = stops[Math.min(here + 1, stops.length - 1)].hash;
+  route.classList.toggle('open', y < tall * .12); route.classList.toggle('end', y > end - 40); route.classList.toggle('day', parts.at(-1).getBoundingClientRect().top < tall * (phone.matches ? .46 : .7));   // dark once the last scene is light behind it
+  if (e?.type === 'scroll') { route.classList.add('moving'); clearTimeout(rest); rest = setTimeout(() => route.classList.remove('moving'), 1400); }
+};
+track(); addEventListener('scroll', track, { passive: true }); addEventListener('resize', track); new ResizeObserver(track).observe(document.body);
+// glide to a neighbour, jump to anything further
+route.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a || still.matches || Math.abs(stops.findIndex(s => s.hash === a.hash) - here) > 1) return;
+  const s = document.documentElement.style; s.scrollBehavior = 'smooth'; setTimeout(() => { s.scrollBehavior = ''; }, 1000);
+});
 const pinned = host => -host.getBoundingClientRect().top / innerHeight;
 scene(document.querySelector('.canyon'), canyon, { ridge: 'ridge', ridgeMap: 'ridge-map', domes: 'domes', domesMap: 'domes-map', left: 'wall-left', leftMap: 'wall-left-map', right: 'wall-right', rightMap: 'wall-right-map', far: 'far', clouds: 'clouds' }, host => { const v = pinned(host); host.style.setProperty('--gone', ease(.22, .62, v)); return { day: 1 - Math.min(1, Math.max(0, (v - .02) / .74)), lift: .23 * Math.min(1, Math.max(0, v - .35)) ** 1.5, rise: ease(1.07, .20, host.getBoundingClientRect().bottom / innerHeight) }; });
 scene(document.querySelector('#talk'), stage, { man: 'speaker', clouds: 'clouds' }, host => ({ day: ease(-.55, .05, pinned(host)) }));
