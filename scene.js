@@ -187,9 +187,6 @@ const kitchen = room('.72', 'feed', `
   vec3 bowl = mix(cel(feed, q, n, vec2(8., 6.)), cel(feed, q, 0., vec2(8., 6.)), smoothstep(6.5, 9., s)); vec2 l = (f - vec2(0.6317, 0.6631)) * vec2(4., 3.);
   return mix(c, bowl, in_) + vec3(.6,.85,1.) * exp(-dot(l, l) * 900.) * .5 * step(s, 2.2) * (.5 + .5 * sin(s * 14.));`);
 
-const pointer = { x: 0, y: 0 };
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { pointer.x = e.clientX / innerWidth * 2 - 1; pointer.y = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
-
 // whatever goes wrong, a scene that can't run shows its still picture
 const standIn = host => { host.classList.remove('live'); host.classList.add('still'); };
 if (self.WebGL2RenderingContext) document.documentElement.classList.add('gl');
@@ -208,7 +205,7 @@ async function start(host, frag, files, progress) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, images[i]); const loop = name === 'clouds', data = /map$/i.test(name); if (!data) gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, data ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, loop ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE); gl.uniform1i(u(name), i);
   });
-  let on = false, id = 0, born = 0, last = 0, trim = 1, slow = 0, day = null; const look = { x: 0, y: 0 };
+  let on = false, id = 0, born = 0, last = 0, trim = 1, slow = 0, day = null;
   const draw = (now, ahead) => {
     id = 0; if (dead || gl.isContextLost()) return; if (ahead !== true && (!on || document.hidden)) return; const calm = still.matches; born ||= now; const dt = Math.min(100, now - last); last = now;
     const cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = devicePixelRatio || 1, sharp = Math.min(dpr, 2, Math.max(1, Math.sqrt(8e6 / (cw * ch))));
@@ -216,8 +213,8 @@ async function start(host, frag, files, progress) {
     if (!calm && now - born > 3000 && trim > .6) { slow = dt > 50 ? slow + 1 : 0; if (slow > 40) { trim *= .8; slow = 0; } }
     const scale = Math.max(Math.min(1, dpr), sharp * trim);
     const w = Math.round(cw * scale), h = Math.round(ch * scale); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
-    const p = progress(host); day = day === null || calm ? p.day : day + (p.day - day) * Math.min(1, dt * .006); const k = Math.min(1, dt * .0035); look.x += (pointer.x - look.x) * k; look.y += (pointer.y - look.y) * k;
-    const drift = now * .00025; const spill = Math.round((parseFloat(getComputedStyle(host).getPropertyValue('--spill')) || 0) * scale); gl.uniform1f(at.spill, spill); gl.uniform2f(at.res, w, h - spill); gl.uniform2f(at.look, calm ? 0 : look.x + .22 * Math.sin(drift), calm ? 0 : look.y * .8 + .18 * Math.sin(drift * 1.3));
+    const p = progress(host); day = day === null || calm ? p.day : day + (p.day - day) * Math.min(1, dt * .006);
+    const drift = now * .00025; const spill = Math.round((parseFloat(getComputedStyle(host).getPropertyValue('--spill')) || 0) * scale); gl.uniform1f(at.spill, spill); gl.uniform2f(at.res, w, h - spill); gl.uniform2f(at.look, calm ? 0 : .22 * Math.sin(drift), calm ? 0 : .18 * Math.sin(drift * 1.3));
     gl.uniform1f(at.t, calm ? 40 : (now / 1000 + 36) % 3600); gl.uniform1f(at.day, day); gl.uniform1f(at.rise, p.rise || 0); gl.uniform1f(at.lift, p.lift || 0); gl.uniform1f(at.intro, calm ? 1 : 1 - (1 - Math.min(1, (now - born) / 3200)) ** 3);
     gl.drawArrays(gl.TRIANGLES, 0, 3); host.classList.add('live'); if (!calm) wake();
   };
